@@ -18,8 +18,11 @@ const pathToFfmpeg = getFfpmpegPath(request.isPackaged);
 
 const ytdl = new Ytdl();
 
+// Look the video up once; both streams reuse this info instead of re-fetching it
+const info = await ytdl.getInfo(request.url);
+
 // Send current loading state to renderer
-let videoStream = ytdl.download(request.url, {
+let videoStream = ytdl.download(info, {
   quality: request.itag,
   onProgress: throttle(({ downloaded, total }: ProgressEvent) => {
     let message: IDownloadMessage = {
@@ -32,7 +35,7 @@ let videoStream = ytdl.download(request.url, {
 
 let fullSavePath = getSavePathMp4(request);
 
-let audioStream = ytdl.download(request.url, {
+let audioStream = ytdl.download(info, {
   quality: "highestaudio",
 });
 

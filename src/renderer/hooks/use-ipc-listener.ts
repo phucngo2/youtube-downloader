@@ -5,7 +5,7 @@ export const useIpcListener = (
   channel: string,
   listener: IpcRendererListener,
 ) => {
-  const savedHandler = useRef<IpcRendererListener>();
+  const savedHandler = useRef<IpcRendererListener | undefined>(undefined);
   useEffect(() => {
     savedHandler.current = listener;
   }, [listener]);

@@ -68,7 +68,7 @@ async function handleWorkerDownload(
     }
   });
 
-  worker.on("error", (error) => {
+  worker.on("error", (error: Error) => {
     console.error("Worker error:", error);
     const message: IDownloadResult = {
       status: DownloadStatusEnum.Failed,

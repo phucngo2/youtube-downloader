@@ -1,4 +1,4 @@
-import { FormMode } from "node_modules/@mantine/form/lib/types";
+import type { FormMode } from "@mantine/form";
 
 export const SEARCH_FORM_INITIAL_VALUES = {
   keyword: "",

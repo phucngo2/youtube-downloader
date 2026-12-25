@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef } from "react";
 export const VideoTagsCopy = () => {
   const videoInfo = useAtomValue(videoInfoAtom);
   const [opened, { open, close }] = useDisclosure(false);
-  const timeoutRef = useRef<NodeJS.Timeout>();
+  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
   const handleCopyKeywords = useCallback(() => {
     navigator.clipboard.writeText(videoInfo?.keywords?.join(", ") || "");

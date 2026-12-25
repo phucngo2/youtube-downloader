@@ -5,7 +5,7 @@ import { IconSearch, IconSend } from "@tabler/icons-react";
 import { useCallback, useState } from "react";
 
 interface Props {
-  form: UseFormReturnType<ISearchForm, (values: ISearchForm) => ISearchForm>;
+  form: UseFormReturnType<ISearchForm, ISearchForm>;
 }
 
 export const InputSearch: React.FC<Props> = ({ form }) => {

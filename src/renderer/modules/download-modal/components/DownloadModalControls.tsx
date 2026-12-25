@@ -5,11 +5,11 @@ import {
 } from "@renderer/modules/download-modal/components";
 import { useDownloadProgress } from "@renderer/modules/download-modal/hooks";
 import { Group } from "@mantine/core";
-import { ModalsContextProps } from "@mantine/modals/lib/context";
+import { ContextModalProps } from "@mantine/modals";
 import { DownloadStatusEnum } from "@main/types";
 
 interface Props {
-  context: ModalsContextProps;
+  context: ContextModalProps["context"];
   id: string;
   itag: number;
 }
