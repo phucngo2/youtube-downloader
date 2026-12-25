@@ -3,6 +3,7 @@ import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 import { join } from "path";
 import icon from "../../resources/icon.png?asset";
 import {
+  registerAppHandlers,
   registerDownloadHandlers,
   registerPathHandlers,
   registerYtdlHandlers,
@@ -91,5 +92,6 @@ app.on("window-all-closed", async () => {
 // In this file you can include the rest of your app"s specific main process
 // code. You can also put them in separate files and require them here.
 registerPathHandlers();
+registerAppHandlers();
 registerYtdlHandlers();
 registerDownloadHandlers();

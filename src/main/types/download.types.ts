@@ -1,9 +1,12 @@
+import type { INetworkSettings } from "./network.types";
+
 export interface IDownloadRequest {
   url: string;
   itag: number;
   savePath: string;
   videoTitle: string;
   videoId: string;
+  network?: INetworkSettings;
 }
 
 export interface IRenderRequest extends IDownloadRequest {

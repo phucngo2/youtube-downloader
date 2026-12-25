@@ -1,17 +1,18 @@
-import { Ytdl } from "@distube/ytdl-core";
 import { ipcMain } from "electron";
 import { EVENT_GET_VIDEO_INFO } from "../config";
-import { IVideoInfo } from "../types";
-import { mapToIVideoInfo } from "../utils";
-
-const ytdl = new Ytdl();
+import { INetworkSettings, IVideoInfo } from "../types";
+import { createYtdl, mapToIVideoInfo } from "../utils";
 
 export function registerYtdlHandlers() {
   ipcMain.handle(
     EVENT_GET_VIDEO_INFO,
-    async (_event, searchValue): Promise<IVideoInfo | null> => {
+    async (
+      _event,
+      searchValue: string,
+      network?: INetworkSettings,
+    ): Promise<IVideoInfo | null> => {
       try {
-        const videoInfo = await ytdl.getInfo(searchValue);
+        const videoInfo = await createYtdl(network).getInfo(searchValue);
         return mapToIVideoInfo(videoInfo);
       } catch (e) {
         console.error("Error fetching video info:", e);

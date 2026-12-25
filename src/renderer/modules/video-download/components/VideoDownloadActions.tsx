@@ -1,4 +1,5 @@
 import { useDownloadProgress } from "@renderer/modules/download-modal/hooks";
+import { getNetworkSettings } from "@renderer/modules/settings/utils";
 import {
   sendDownloadAudioEvent,
   sendDownloadVideoEvent,
@@ -50,6 +51,7 @@ export const VideoDownloadActions: React.FC<Props> = ({
       url: videoInfo!.videoUrl,
       savePath,
       videoId: videoInfo!.videoId,
+      network: getNetworkSettings(),
     };
     if (isAudio) {
       sendDownloadAudioEvent(data);

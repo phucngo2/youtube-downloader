@@ -1,4 +1,4 @@
-import { ProgressEvent, Ytdl } from "@distube/ytdl-core";
+import { ProgressEvent } from "@distube/ytdl-core";
 import childProcess from "node:child_process";
 import worker_threads from "node:worker_threads";
 import { Writable } from "stream";
@@ -9,14 +9,14 @@ import {
   IDownloadResult,
   IRenderRequest,
 } from "../types";
-import { getFfpmpegPath, getSavePathMp3, throttle } from "../utils";
+import { createYtdl, getFfpmpegPath, getSavePathMp3, throttle } from "../utils";
 
 const request: IRenderRequest = worker_threads.workerData;
 const parentPort = worker_threads.parentPort;
 
 const pathToFfmpeg = getFfpmpegPath(request.isPackaged);
 
-const ytdl = new Ytdl();
+const ytdl = createYtdl(request.network);
 
 // Send current loading state to renderer
 let audioStream = ytdl.download(request.url, {

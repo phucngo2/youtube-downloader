@@ -1,4 +1,4 @@
-import { ProgressEvent, Ytdl } from "@distube/ytdl-core";
+import { ProgressEvent } from "@distube/ytdl-core";
 import childProcess from "node:child_process";
 import worker_threads from "node:worker_threads";
 import { Writable } from "stream";
@@ -9,14 +9,14 @@ import {
   IDownloadResult,
   IRenderRequest,
 } from "../types";
-import { getFfpmpegPath, getSavePathMp4, throttle } from "../utils";
+import { createYtdl, getFfpmpegPath, getSavePathMp4, throttle } from "../utils";
 
 const request: IRenderRequest = worker_threads.workerData;
 const parentPort = worker_threads.parentPort;
 
 const pathToFfmpeg = getFfpmpegPath(request.isPackaged);
 
-const ytdl = new Ytdl();
+const ytdl = createYtdl(request.network);
 
 // Look the video up once; both streams reuse this info instead of re-fetching it
 const info = await ytdl.getInfo(request.url);

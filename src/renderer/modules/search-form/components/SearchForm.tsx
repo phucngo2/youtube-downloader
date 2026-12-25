@@ -1,13 +1,8 @@
-import {
-  InputFileLocation,
-  InputSearch,
-} from "@renderer/modules/search-form/components";
 import { SEARCH_FORM_CONFIG } from "@renderer/modules/search-form/config";
-import {
-  useOpenDirDialogMutation,
-  useVideoInfoMutation,
-} from "@renderer/modules/search-form/queries";
+import { useVideoInfoMutation } from "@renderer/modules/search-form/queries";
+import { InputSearch } from "@renderer/modules/search-form/components";
 import { ISearchForm } from "@renderer/modules/search-form/types";
+import { SettingsButton } from "@renderer/modules/settings/components";
 import { videoInfoAtom } from "@renderer/stores";
 import { LoadingOverlay } from "@mantine/core";
 import { useForm } from "@mantine/form";
@@ -18,18 +13,12 @@ export const SearchForm = () => {
   const form = useForm<ISearchForm>(SEARCH_FORM_CONFIG);
   // Submit search form
   const { mutateAsync, isPending: videoInfoPending } = useVideoInfoMutation();
-  // Change save file location
-  const {
-    mutateAsync: openDirDialogMutateAsync,
-    isPending: openDirDialogPending,
-  } = useOpenDirDialogMutation();
 
   const handleSubmit = async (values: ISearchForm) => {
     const res = await mutateAsync(values.keyword);
     setVideoInfo(res);
   };
 
-  const isPending = videoInfoPending || openDirDialogPending;
   return (
     <form
       className="flex flex-col items-center justify-center w-full gap-4"
@@ -39,10 +28,12 @@ export const SearchForm = () => {
         loaderProps={{
           type: "dots",
         }}
-        visible={isPending}
+        visible={videoInfoPending}
       />
-      <InputSearch form={form} />
-      <InputFileLocation mutateAsync={openDirDialogMutateAsync} />
+      <div className="flex items-start gap-2 w-1/2 min-w-60">
+        <InputSearch form={form} />
+        <SettingsButton />
+      </div>
     </form>
   );
 };

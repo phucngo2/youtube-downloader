@@ -21,7 +21,7 @@ export const InputSearch: React.FC<Props> = ({ form }) => {
 
   return (
     <TextInput
-      className="w-1/2 min-w-60"
+      className="flex-1 min-w-0"
       placeholder="Paste video id or url here..."
       leftSection={
         isDirty ? (

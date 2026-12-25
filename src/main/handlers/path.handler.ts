@@ -3,6 +3,7 @@ import fs from "node:fs";
 import {
   EVENT_GET_DOWNLOADS_PATH,
   EVENT_OPEN_DIR_DIALOG,
+  EVENT_OPEN_FILE_DIALOG,
   EVENT_OPEN_FILE_LOCATION,
   EVENT_OPEN_PATH,
 } from "../config";
@@ -38,6 +39,28 @@ export function registerPathHandlers() {
         };
       } catch (e) {
         console.error("Error getting downloads path:", e);
+        return {
+          canceled: true,
+        };
+      }
+    },
+  );
+
+  ipcMain.handle(
+    EVENT_OPEN_FILE_DIALOG,
+    async (_event): Promise<IOpenDirDialogResult> => {
+      try {
+        const res = await dialog.showOpenDialog({
+          properties: ["openFile"],
+          filters: [{ name: "Cookies", extensions: ["txt"] }],
+        });
+
+        return {
+          canceled: res.canceled,
+          filePath: res.filePaths[0],
+        };
+      } catch (e) {
+        console.error("Error getting cookies file path:", e);
         return {
           canceled: true,
         };
