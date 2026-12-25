@@ -1,4 +1,4 @@
-import ytdl from "@distube/ytdl-core";
+import { ProgressEvent, Ytdl } from "@distube/ytdl-core";
 import childProcess from "node:child_process";
 import worker_threads from "node:worker_threads";
 import { Writable } from "stream";
@@ -16,25 +16,23 @@ const parentPort = worker_threads.parentPort;
 
 const pathToFfmpeg = getFfpmpegPath(request.isPackaged);
 
-let videoStream = ytdl(request.url, {
+const ytdl = new Ytdl();
+
+// Send current loading state to renderer
+let videoStream = ytdl.download(request.url, {
   quality: request.itag,
+  onProgress: throttle(({ downloaded, total }: ProgressEvent) => {
+    let message: IDownloadMessage = {
+      downloaded,
+      total: total ?? 0,
+    };
+    parentPort?.postMessage(message);
+  }),
 });
 
 let fullSavePath = getSavePathMp4(request);
 
-// Send current loading state to renderer
-videoStream.on(
-  "progress",
-  throttle((_: unknown, downloaded: number, total: number) => {
-    let message: IDownloadMessage = {
-      downloaded,
-      total,
-    };
-    parentPort?.postMessage(message);
-  }),
-);
-
-let audioStream = ytdl(request.url, {
+let audioStream = ytdl.download(request.url, {
   quality: "highestaudio",
 });
 

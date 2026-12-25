@@ -1,17 +1,18 @@
 import { IVideoInfo } from "../types";
-import { videoInfo } from "@distube/ytdl-core";
+import { VideoInfo } from "@distube/ytdl-core";
 
-export const mapToIVideoInfo = (videoInfo: videoInfo): IVideoInfo => {
+export const mapToIVideoInfo = (videoInfo: VideoInfo): IVideoInfo => {
   return {
     formats: videoInfo.formats.map((format) => ({
       container: format.container,
-      contentLength: format.contentLength,
+      contentLength: format.contentLength?.toString(),
       hasAudio: format.hasAudio,
       hasVideo: format.hasVideo,
       itag: format.itag,
       quality: format.quality,
       qualityLabel: format.qualityLabel,
-      url: format.url,
+      // SABR-only formats have no URL; an empty string keeps them unlinked
+      url: format.url ?? "",
       audioBitrate: format.audioBitrate,
       audioQuality: format.audioQuality,
       bitrate: format.bitrate,
@@ -23,8 +24,8 @@ export const mapToIVideoInfo = (videoInfo: videoInfo): IVideoInfo => {
     title: videoInfo.videoDetails.title,
     thumbnails: videoInfo.videoDetails.thumbnails,
     keywords: videoInfo.videoDetails.keywords,
-    embedUrl: videoInfo.videoDetails.embed.iframeUrl,
-    videoUrl: videoInfo.videoDetails.video_url,
-    videoId: videoInfo.videoDetails.videoId,
+    embedUrl: `https://www.youtube.com/embed/${videoInfo.videoDetails.id}`,
+    videoUrl: videoInfo.videoDetails.url,
+    videoId: videoInfo.videoDetails.id,
   };
 };
