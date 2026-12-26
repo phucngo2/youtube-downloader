@@ -1,11 +1,11 @@
-import { Paper } from "@mantine/core";
+import { Paper, Text } from "@mantine/core";
 
 export const VideoTagsEmpty = (): React.JSX.Element => {
   return (
-    <div className="w-1/2">
-      <Paper p="md" withBorder className="w-full">
+    <Paper p="md" className="flex flex-col min-w-0">
+      <Text size="sm" c="dimmed" ta="center">
         No tag found... 🥲
-      </Paper>
-    </div>
+      </Text>
+    </Paper>
   );
 };

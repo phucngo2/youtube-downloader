@@ -21,7 +21,7 @@ export const DownloadModal = ({
 }: ContextModalProps<Props>): React.JSX.Element => {
   const videoInfo = useAtomValue(videoInfoAtom);
   return (
-    <div className="min-w-[480px] flex flex-col items-center gap-8 p-3">
+    <div className="min-w-[480px] flex flex-col items-center gap-6 p-2">
       <Title order={3} className="text-center">
         {videoInfo?.title}
       </Title>

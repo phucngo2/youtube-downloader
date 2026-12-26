@@ -83,14 +83,14 @@ export const VideoDownloadActions: React.FC<Props> = ({
   return (
     <Group gap="xs" justify="center" wrap="nowrap" w="100%">
       <Tooltip withArrow label="Download">
-        <ActionIcon color="teal" onClick={handleDownload}>
+        <ActionIcon variant="filled" onClick={handleDownload}>
           <IconDownload style={{ width: rem(16), height: rem(16) }} />
         </ActionIcon>
       </Tooltip>
       {!!videoFormat.url && (
         <Tooltip withArrow label="Preview">
           <ActionIcon
-            color="cyan"
+            variant="default"
             component="a"
             href={videoFormat.url}
             rel="noreferrer"

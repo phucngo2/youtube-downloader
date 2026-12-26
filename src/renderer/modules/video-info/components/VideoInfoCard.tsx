@@ -7,7 +7,7 @@ export const VideoInfoCard = (): React.JSX.Element => {
     <Card
       padding="lg"
       withBorder
-      className="flex-1 gap-6 scrollbar-stable bottom-container"
+      className="flex flex-col flex-1 min-h-0 gap-6 scrollbar-stable"
       style={{ overflowY: "auto" }}
     >
       <VideoDetail />

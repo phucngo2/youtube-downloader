@@ -16,12 +16,8 @@ const MOCK_TOTAL_BYTES = 20 * 1024 * 1024;
 const MOCK_TITLE = "Mock video";
 const MOCK_CONTAINER = "mp4";
 
-interface Props {
-  onOpenPreview: () => void;
-}
-
 /** Dev-only controls for testing the download modal without the backend. */
-export const DevSettings = ({ onOpenPreview }: Props): React.JSX.Element => {
+export const DevSettings = (): React.JSX.Element => {
   const savePath = useAtomValue(savePathAtom);
   const { setDownloadProgress, clearProgress } = useDownloadProgress();
   const [mockEnabled, setMockEnabled] = useState(isMockDownloadEnabled);
@@ -32,8 +28,8 @@ export const DevSettings = ({ onOpenPreview }: Props): React.JSX.Element => {
     if (!checked) cancelMockDownload();
   };
 
+  // Opens on top of the Settings dialog, which stays open
   const openDownloadModal = (previewConfirmOpen = false): void => {
-    onOpenPreview();
     modals.openContextModal({
       modal: "downloadModal",
       closeOnEscape: false,

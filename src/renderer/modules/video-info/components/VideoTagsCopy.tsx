@@ -28,12 +28,10 @@ export const VideoTagsCopy = (): React.JSX.Element => {
       position="left"
     >
       <ActionIcon
-        pos="absolute"
-        bottom={16}
-        right={16}
-        radius="50%"
+        variant="subtle"
+        color={opened ? "green" : "gray"}
+        aria-label="Copy keywords"
         onClick={handleCopyKeywords}
-        color={opened ? "green" : ""}
       >
         {opened ? (
           <IconCopyCheckFilled style={{ width: rem(16), height: rem(16) }} />

@@ -18,7 +18,14 @@ export const VideoDownloadTable = (): React.JSX.Element => {
   }, [videoInfo]);
 
   return (
-    <Table striped highlightOnHover stripedColor="dark">
+    <Table
+      striped
+      highlightOnHover
+      verticalSpacing="sm"
+      horizontalSpacing="md"
+      withRowBorders={false}
+      stripedColor="var(--table-stripe)"
+    >
       <Table.Thead>
         <Table.Tr>
           <Table.Th>Quality</Table.Th>

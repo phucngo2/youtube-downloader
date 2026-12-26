@@ -66,6 +66,8 @@ export const CancelDownloadButton: React.FC<Props> = ({
           </Group>
         }
         centered
+        // Mantine drops body top padding when a header sits above it
+        styles={{ body: { paddingTop: "var(--mb-padding)" } }}
       >
         <Group justify="flex-end">
           <Button

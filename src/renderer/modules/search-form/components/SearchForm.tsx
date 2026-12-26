@@ -2,7 +2,6 @@ import { SEARCH_FORM_CONFIG } from "@renderer/modules/search-form/config";
 import { useVideoInfoMutation } from "@renderer/modules/search-form/queries";
 import { InputSearch } from "@renderer/modules/search-form/components";
 import { ISearchForm } from "@renderer/modules/search-form/types";
-import { SettingsButton } from "@renderer/modules/settings/components";
 import { videoInfoAtom } from "@renderer/stores";
 import { LoadingOverlay } from "@mantine/core";
 import { useForm } from "@mantine/form";
@@ -21,7 +20,7 @@ export const SearchForm = (): React.JSX.Element => {
 
   return (
     <form
-      className="flex flex-col items-center justify-center w-full gap-4"
+      className="flex flex-col w-full"
       onSubmit={form.onSubmit(handleSubmit)}
     >
       <LoadingOverlay
@@ -30,10 +29,7 @@ export const SearchForm = (): React.JSX.Element => {
         }}
         visible={videoInfoPending}
       />
-      <div className="flex items-start gap-2 w-1/2 min-w-60">
-        <InputSearch form={form} />
-        <SettingsButton />
-      </div>
+      <InputSearch form={form} />
     </form>
   );
 };

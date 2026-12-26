@@ -10,6 +10,7 @@ import type {
   NetworkMode,
 } from "@renderer/modules/settings/types";
 import { useAppVersionQuery } from "@renderer/modules/settings/queries";
+import { settingsTabAtom, type SettingsTab } from "@renderer/stores";
 import { AppStorage, DEFAULT_NETWORK_CONFIG } from "@renderer/utils";
 import {
   ActionIcon,
@@ -36,12 +37,11 @@ import {
   IconTool,
   IconX,
 } from "@tabler/icons-react";
+import { useAtom } from "jotai";
 import { useState } from "react";
 
 // App default theme (matches defaultColorScheme in main.tsx)
 const DEFAULT_THEME: MantineColorScheme = "dark";
-
-type SettingsTab = "download" | "theme" | "dev";
 
 interface TabItemProps {
   icon: React.ReactNode;
@@ -86,7 +86,7 @@ export const SettingsModal = ({
   context,
   id,
 }: ContextModalProps): React.JSX.Element => {
-  const [tab, setTab] = useState<SettingsTab>("download");
+  const [tab, setTab] = useAtom(settingsTabAtom);
   const { savePath, setSavePath } = useSavePathAtom();
   // Theme applies immediately on change
   const { colorScheme, setColorScheme } = useMantineColorScheme();
@@ -330,7 +330,7 @@ export const SettingsModal = ({
                   title="Dev Mode"
                   description="Test the UI without running the backend."
                 />
-                <DevSettings onOpenPreview={() => context.closeModal(id)} />
+                <DevSettings />
               </Tabs.Panel>
             )}
           </div>

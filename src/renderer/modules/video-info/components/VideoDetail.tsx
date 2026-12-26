@@ -6,9 +6,9 @@ import {
 
 export const VideoDetail = (): React.JSX.Element => {
   return (
-    <div className="flex flex-col w-full gap-3">
+    <div className="flex flex-col w-full gap-4">
       <SectionTitle>Video Information</SectionTitle>
-      <div className="flex flex-row items-start w-full gap-4 items-between">
+      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start w-full gap-5">
         <VideoPlayer />
         <VideoTags />
       </div>

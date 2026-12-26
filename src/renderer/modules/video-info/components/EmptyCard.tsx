@@ -6,7 +6,7 @@ export const EmptyCard = (): React.JSX.Element => {
     <Card
       padding="lg"
       withBorder
-      className="flex items-center justify-center flex-1 gap-2 scrollbar-stable bottom-container"
+      className="flex flex-col items-center justify-center flex-1 min-h-0 gap-2 scrollbar-stable"
       style={{ overflowY: "auto" }}
     >
       <img src={ImgYouDeer} className="rounded-lg w-80" />

@@ -38,3 +38,56 @@
 ::-webkit-scrollbar-button {
   display: none;
 }
+
+:root,
+[data-mantine-color-scheme="dark"] {
+  --glass-bg: rgba(22, 24, 30, 0.7);
+  --glass-bg-soft: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --table-stripe: rgba(255, 255, 255, 0.04);
+  --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  --modal-bg: #16181e;
+  --app-base: #0a0b0e;
+}
+
+[data-mantine-color-scheme="light"] {
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-bg-soft: rgba(255, 255, 255, 0.5);
+  --glass-border: rgba(0, 0, 0, 0.06);
+  --table-stripe: rgba(15, 23, 42, 0.06);
+  --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  --modal-bg: #ffffff;
+  --app-base: #f3f4f6;
+}
+
+/* Frosted surfaces. Higher specificity than Mantine's own class rules */
+.glass {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-soft {
+  background: var(--glass-bg-soft) !important;
+  box-shadow: none;
+}
+
+.app-bg {
+  position: relative;
+  overflow: hidden;
+  background: var(--app-base);
+}
+
+/* Modals stay opaque so the dimmed page doesn't show through */
+.glass-modal {
+  background: var(--modal-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow);
+}
+
+/* Lets the modal header inherit the opaque modal background */
+.modal-header-flat {
+  background: transparent !important;
+}
