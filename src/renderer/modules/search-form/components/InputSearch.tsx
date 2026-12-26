@@ -4,12 +4,14 @@ import {
   Button,
   Combobox,
   CloseIcon,
+  Group,
   rem,
+  Text,
   TextInput,
   useCombobox,
 } from "@mantine/core";
 import { UseFormReturnType } from "@mantine/form";
-import { IconSearch, IconSend, IconTrash } from "@tabler/icons-react";
+import { IconSearch, IconSend, IconTrash, IconX } from "@tabler/icons-react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useState } from "react";
 import { appPreferencesAtom, searchHistoryAtom } from "@renderer/stores";
@@ -103,27 +105,54 @@ export const InputSearch: React.FC<Props> = ({ form, onHistorySelect }) => {
           <Combobox.Options mah={240} style={{ overflowY: "auto" }}>
             {options.map((item) => (
               <Combobox.Option value={item} key={item}>
-                {item}
+                <Group justify="space-between" wrap="nowrap" gap="xs">
+                  <Text size="sm" truncate>
+                    {item}
+                  </Text>
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    size="sm"
+                    aria-label={`Remove ${item} from history`}
+                    // Keep focus in the input so the dropdown stays open
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      // Stop the click from selecting the option
+                      e.stopPropagation();
+                      setSearchHistory(
+                        searchHistory.filter((entry) => entry !== item),
+                      );
+                    }}
+                  >
+                    <IconX size={14} />
+                  </ActionIcon>
+                </Group>
               </Combobox.Option>
             ))}
           </Combobox.Options>
         )}
-        <Combobox.Footer p="xs">
-          <Button
-            variant="subtle"
-            color="red"
-            size="xs"
-            fullWidth
-            leftSection={<IconTrash size={14} />}
-            // Keep focus in the input so the dropdown stays open for the click
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
-              setSearchHistory([]);
-              combobox.closeDropdown();
-            }}
-          >
-            Clear history
-          </Button>
+        <Combobox.Footer px="sm" py="xs">
+          <Group justify="space-between" wrap="nowrap">
+            <Text size="xs" c="dimmed">
+              {searchHistory.length} recent{" "}
+              {searchHistory.length === 1 ? "search" : "searches"}
+            </Text>
+            <Button
+              variant="subtle"
+              color="red"
+              size="compact-xs"
+              fz={11}
+              // Keep focus in the input so the dropdown stays open for the click
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setSearchHistory([]);
+                combobox.closeDropdown();
+              }}
+            >
+              <IconTrash size={12} className="mr-1" />
+              Clear all
+            </Button>
+          </Group>
         </Combobox.Footer>
       </Combobox.Dropdown>
     </Combobox>

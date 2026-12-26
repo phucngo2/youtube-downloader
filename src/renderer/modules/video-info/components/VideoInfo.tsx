@@ -10,13 +10,14 @@ export const VideoInfo = (): React.JSX.Element => {
   const videoInfo = useAtomValue(videoInfoAtom);
   const searchResults = useAtomValue(searchResultsAtom);
 
-  if (!videoInfo && searchResults) {
+  // An open video takes precedence; results stay in state so the user can go back
+  if (videoInfo) {
+    return <VideoInfoCard />;
+  }
+
+  if (searchResults) {
     return <SearchResults />;
   }
 
-  if (!videoInfo) {
-    return <EmptyCard />;
-  }
-
-  return <VideoInfoCard />;
+  return <EmptyCard />;
 };

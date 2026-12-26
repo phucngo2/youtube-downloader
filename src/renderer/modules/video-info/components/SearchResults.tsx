@@ -34,7 +34,6 @@ export const SearchResults = (): React.JSX.Element => {
     if (res.error) return;
 
     setVideoInfo(res.info);
-    setSearchResults(null);
   };
 
   return (

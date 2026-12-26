@@ -4,6 +4,8 @@ import {
   invokeSavePathEvent,
 } from "@renderer/modules/search-form/handlers";
 import { DevSettings } from "./DevSettings";
+import { PanelHeader } from "./PanelHeader";
+import { TabItem } from "./TabItem";
 import { UpdatesSettings } from "./UpdatesSettings";
 import { useSavePathAtom } from "@renderer/modules/search-form/hooks";
 import type {
@@ -42,7 +44,6 @@ import {
   Tabs,
   Text,
   TextInput,
-  Title,
   Tooltip,
   useMantineColorScheme,
 } from "@mantine/core";
@@ -60,45 +61,6 @@ import {
 } from "@tabler/icons-react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useState } from "react";
-
-interface TabItemProps {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-}
-
-const TabItem = ({
-  icon,
-  title,
-  description,
-}: TabItemProps): React.JSX.Element => (
-  <Group gap="sm" wrap="nowrap" align="flex-start">
-    <span className="mt-0.5 shrink-0">{icon}</span>
-    <Stack gap={2} align="flex-start">
-      <Text size="sm" fw={500} ta="left">
-        {title}
-      </Text>
-      <Text size="xs" c="dimmed" ta="left">
-        {description}
-      </Text>
-    </Stack>
-  </Group>
-);
-
-const PanelHeader = ({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}): React.JSX.Element => (
-  <Stack gap={4} mb="md">
-    <Title order={4}>{title}</Title>
-    <Text size="sm" c="dimmed">
-      {description}
-    </Text>
-  </Stack>
-);
 
 export const SettingsModal = ({
   context,
