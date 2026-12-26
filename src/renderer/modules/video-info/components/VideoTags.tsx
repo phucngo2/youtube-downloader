@@ -6,7 +6,7 @@ import { videoInfoAtom } from "@renderer/stores";
 import { Badge, Paper } from "@mantine/core";
 import { useAtomValue } from "jotai";
 
-export const VideoTags = () => {
+export const VideoTags = (): React.JSX.Element => {
   const videoInfo = useAtomValue(videoInfoAtom);
   if (!videoInfo?.keywords?.length) {
     return <VideoTagsEmpty />;

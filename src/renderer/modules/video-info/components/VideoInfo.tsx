@@ -5,7 +5,7 @@ import {
 import { videoInfoAtom } from "@renderer/stores";
 import { useAtomValue } from "jotai";
 
-export const VideoInfo = () => {
+export const VideoInfo = (): React.JSX.Element => {
   const videoInfo = useAtomValue(videoInfoAtom);
 
   if (!videoInfo) {

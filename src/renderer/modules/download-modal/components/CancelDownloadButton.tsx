@@ -17,7 +17,7 @@ export const CancelDownloadButton: React.FC<Props> = ({
   const videoInfo = useAtomValue(videoInfoAtom);
   const [opened, { open, close }] = useDisclosure(false);
 
-  const handleConfirmCancelDownload = () => {
+  const handleConfirmCancelDownload = (): void => {
     if (videoInfo) {
       invokeCancelDownloadEvent({
         videoId: videoInfo.videoId,

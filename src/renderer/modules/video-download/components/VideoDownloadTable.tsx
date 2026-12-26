@@ -5,7 +5,7 @@ import { Table } from "@mantine/core";
 import { useAtomValue } from "jotai";
 import { useMemo } from "react";
 
-export const VideoDownloadTable = () => {
+export const VideoDownloadTable = (): React.JSX.Element => {
   const videoInfo = useAtomValue(videoInfoAtom);
 
   const rows = useMemo(() => {
@@ -22,9 +22,9 @@ export const VideoDownloadTable = () => {
       <Table.Thead>
         <Table.Tr>
           <Table.Th>Quality</Table.Th>
-          <Table.Th className="text-center">Original Size</Table.Th>
-          <Table.Th className="text-center">Original Container</Table.Th>
-          <Table.Th className="text-center">Actions</Table.Th>
+          <Table.Th ta="center">Original Size</Table.Th>
+          <Table.Th ta="center">Original Container</Table.Th>
+          <Table.Th ta="center">Actions</Table.Th>
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>{rows}</Table.Tbody>

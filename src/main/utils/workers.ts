@@ -18,7 +18,9 @@ class WorkersMapSingleton {
   }
 }
 
-export const unregisterWorker = async (request: IDownloadCancelRequest) => {
+export const unregisterWorker = async (
+  request: IDownloadCancelRequest,
+): Promise<void> => {
   const workerKey = generateWorkerKey(request);
   const workersMap = WorkersMapSingleton.getInstance();
   const workerMapValue = workersMap.get(workerKey);
@@ -62,14 +64,14 @@ export const registerWorker = async (
   return worker;
 };
 
-export const cleanupWorkers = async () => {
+export const cleanupWorkers = async (): Promise<void> => {
   const workersMap = WorkersMapSingleton.getInstance();
-  for (let [key] of workersMap) {
+  for (const [key] of workersMap) {
     await cleanupWorker(key);
   }
 };
 
-export const hasProcessingWorkers = () => {
+export const hasProcessingWorkers = (): boolean => {
   const workersMap = WorkersMapSingleton.getInstance();
   return workersMap.size > 0;
 };
@@ -81,7 +83,7 @@ function generateWorkerKey(request: IDownloadCancelRequest): string {
 }
 
 const ongoingCleanups = new Set<string>();
-async function cleanupWorker(workerKey: string) {
+async function cleanupWorker(workerKey: string): Promise<void> {
   // If cleanup is already ongoing for this worker, skip it
   if (ongoingCleanups.has(workerKey)) {
     return;

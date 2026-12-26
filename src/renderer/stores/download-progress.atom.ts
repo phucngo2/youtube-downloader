@@ -6,8 +6,7 @@ import {
 import { atom } from "jotai";
 
 export interface IDownloadProgressAtom
-  extends IDownloadMessage,
-    IDownloadResult {}
+  extends IDownloadMessage, IDownloadResult {}
 
 export const downloadProgressAtomInitialValue: IDownloadProgressAtom = {
   downloaded: 0,

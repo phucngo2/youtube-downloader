@@ -36,7 +36,10 @@ import { useState } from "react";
 // App default theme (matches defaultColorScheme in main.tsx)
 const DEFAULT_THEME: MantineColorScheme = "dark";
 
-export const SettingsModal = ({ context, id }: ContextModalProps) => {
+export const SettingsModal = ({
+  context,
+  id,
+}: ContextModalProps): React.JSX.Element => {
   const { savePath, setSavePath } = useSavePathAtom();
   // Theme applies immediately on change
   const { colorScheme, setColorScheme } = useMantineColorScheme();
@@ -49,21 +52,21 @@ export const SettingsModal = ({ context, id }: ContextModalProps) => {
   );
 
   // Proxy and agent switches share one mode, so only one can be on
-  const setMode = (mode: NetworkMode) =>
+  const setMode = (mode: NetworkMode): void =>
     setDraftNetwork((prev) => ({ ...prev, mode }));
 
   const isMissingRequiredField =
     (draftNetwork.mode === "proxy" && !draftNetwork.proxyUrl.trim()) ||
     (draftNetwork.mode === "agent" && !draftNetwork.localAddress.trim());
 
-  const handleBrowseSavePath = async () => {
+  const handleBrowseSavePath = async (): Promise<void> => {
     const res = await invokeOpenDirDialog();
     if (!res.canceled && res.filePath) {
       setDraftSavePath(res.filePath);
     }
   };
 
-  const handleBrowseCookies = async () => {
+  const handleBrowseCookies = async (): Promise<void> => {
     const res = await invokeOpenFileDialog();
     if (!res.canceled && res.filePath) {
       setDraftNetwork((prev) => ({ ...prev, cookieFilePath: res.filePath! }));
@@ -71,14 +74,14 @@ export const SettingsModal = ({ context, id }: ContextModalProps) => {
   };
 
   // Resets the draft to defaults; the theme applies immediately, the rest on Save
-  const handleResetDefaults = async () => {
+  const handleResetDefaults = async (): Promise<void> => {
     const defaultSavePath = await invokeSavePathEvent();
     setDraftSavePath(defaultSavePath || draftSavePath);
     setColorScheme(DEFAULT_THEME);
     setDraftNetwork({ ...DEFAULT_NETWORK_CONFIG });
   };
 
-  const handleSave = () => {
+  const handleSave = (): void => {
     AppStorage.setNetworkConfig(draftNetwork);
     if (draftSavePath && draftSavePath !== savePath) {
       setSavePath(draftSavePath);

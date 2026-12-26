@@ -19,10 +19,10 @@ const pathToFfmpeg = getFfpmpegPath(request.isPackaged);
 const ytdl = createYtdl(request.network);
 
 // Send current loading state to renderer
-let audioStream = ytdl.download(request.url, {
+const audioStream = ytdl.download(request.url, {
   quality: request.itag,
   onProgress: throttle(({ downloaded, total }: ProgressEvent) => {
-    let message: IDownloadMessage = {
+    const message: IDownloadMessage = {
       downloaded,
       total: total ?? 0,
     };
@@ -30,7 +30,7 @@ let audioStream = ytdl.download(request.url, {
   }),
 });
 
-let fullSavePath = getSavePathMp3(request);
+const fullSavePath = getSavePathMp3(request);
 
 const ffmpegProcess = childProcess.spawn(
   pathToFfmpeg,
@@ -71,9 +71,9 @@ audioStream.pipe(ffmpegProcess.stdio[3] as Writable);
 
 // On close ffmpeg process
 ffmpegProcess.on("close", (code) => {
-  let status: DownloadStatus =
+  const status: DownloadStatus =
     code === 0 ? DownloadStatusEnum.Success : DownloadStatusEnum.Failed;
-  let result: IDownloadResult = {
+  const result: IDownloadResult = {
     status,
     fullSavePath,
   };

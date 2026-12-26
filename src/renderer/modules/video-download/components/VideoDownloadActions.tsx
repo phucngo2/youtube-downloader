@@ -44,8 +44,8 @@ export const VideoDownloadActions: React.FC<Props> = ({
     [],
   );
 
-  const handleDownload = () => {
-    let data = {
+  const handleDownload = (): void => {
+    const data = {
       videoTitle: videoInfo!.title,
       itag: videoFormat.itag,
       url: videoInfo!.videoUrl,
@@ -63,7 +63,7 @@ export const VideoDownloadActions: React.FC<Props> = ({
   };
 
   return (
-    <Group gap="xs" justify="center" wrap="nowrap">
+    <Group gap="xs" justify="center" wrap="nowrap" w="100%">
       <Tooltip withArrow label="Download">
         <ActionIcon color="teal" onClick={handleDownload}>
           <IconDownload style={{ width: rem(16), height: rem(16) }} />

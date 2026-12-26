@@ -14,7 +14,7 @@ import { IpcRendererEvent } from "electron";
 import { useSetAtom } from "jotai";
 import { useCallback } from "react";
 
-export const useDownloadProgressListener = () => {
+export const useDownloadProgressListener = (): void => {
   const _setDownloadProgress = useSetAtom(downloadProgressAtom);
 
   const handleDownloadProgress = useCallback(
@@ -37,7 +37,7 @@ export const useDownloadProgressListener = () => {
   );
 
   const handleStartDownloading = useCallback(
-    (_event: IpcRendererEvent) =>
+    () =>
       _setDownloadProgress((state) => ({
         ...state,
         status: DownloadStatusEnum.Downloading,

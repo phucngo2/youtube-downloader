@@ -22,10 +22,10 @@ const ytdl = createYtdl(request.network);
 const info = await ytdl.getInfo(request.url);
 
 // Send current loading state to renderer
-let videoStream = ytdl.download(info, {
+const videoStream = ytdl.download(info, {
   quality: request.itag,
   onProgress: throttle(({ downloaded, total }: ProgressEvent) => {
-    let message: IDownloadMessage = {
+    const message: IDownloadMessage = {
       downloaded,
       total: total ?? 0,
     };
@@ -33,9 +33,9 @@ let videoStream = ytdl.download(info, {
   }),
 });
 
-let fullSavePath = getSavePathMp4(request);
+const fullSavePath = getSavePathMp4(request);
 
-let audioStream = ytdl.download(info, {
+const audioStream = ytdl.download(info, {
   quality: "highestaudio",
 });
 
@@ -87,9 +87,9 @@ videoStream.pipe(ffmpegProcess.stdio[4] as Writable);
 
 // On close ffmpeg process
 ffmpegProcess.on("close", (code) => {
-  let status: DownloadStatus =
+  const status: DownloadStatus =
     code === 0 ? DownloadStatusEnum.Success : DownloadStatusEnum.Failed;
-  let result: IDownloadResult = {
+  const result: IDownloadResult = {
     status,
     fullSavePath,
   };

@@ -10,26 +10,23 @@ import {
 import { IOpenDirDialogResult } from "../types";
 import { getFolderPath } from "../utils";
 
-export function registerPathHandlers() {
-  ipcMain.handle(
-    EVENT_GET_DOWNLOADS_PATH,
-    async (_event): Promise<string | null> => {
-      try {
-        // https://github.com/electron/electron/blob/main/docs/api/app.md#appgetpathname
-        let res = app.getPath("downloads");
-        return res;
-      } catch (e) {
-        console.error("Error getting downloads path:", e);
-        return null;
-      }
-    },
-  );
+export function registerPathHandlers(): void {
+  ipcMain.handle(EVENT_GET_DOWNLOADS_PATH, async (): Promise<string | null> => {
+    try {
+      // https://github.com/electron/electron/blob/main/docs/api/app.md#appgetpathname
+      const res = app.getPath("downloads");
+      return res;
+    } catch (e) {
+      console.error("Error getting downloads path:", e);
+      return null;
+    }
+  });
 
   ipcMain.handle(
     EVENT_OPEN_DIR_DIALOG,
-    async (_event): Promise<IOpenDirDialogResult> => {
+    async (): Promise<IOpenDirDialogResult> => {
       try {
-        let res = await dialog.showOpenDialog({
+        const res = await dialog.showOpenDialog({
           properties: ["openDirectory"],
         });
 
@@ -48,7 +45,7 @@ export function registerPathHandlers() {
 
   ipcMain.handle(
     EVENT_OPEN_FILE_DIALOG,
-    async (_event): Promise<IOpenDirDialogResult> => {
+    async (): Promise<IOpenDirDialogResult> => {
       try {
         const res = await dialog.showOpenDialog({
           properties: ["openFile"],

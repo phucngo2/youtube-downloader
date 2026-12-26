@@ -32,7 +32,7 @@ function createWindow(): void {
 
   mainWindow.on("close", async (e) => {
     if (hasProcessingWorkers()) {
-      let res = dialog.showMessageBoxSync(mainWindow, MessageBoxCloseConfig);
+      const res = dialog.showMessageBoxSync(mainWindow, MessageBoxCloseConfig);
       // Yes index == 0
       // No index == 1
       if (res == 1) return e.preventDefault();

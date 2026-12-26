@@ -4,7 +4,7 @@ import { Progress } from "@mantine/core";
 import { DownloadStatusEnum } from "@main/types";
 import { useMemo } from "react";
 
-export const DownloadProgress = () => {
+export const DownloadProgress = (): React.JSX.Element => {
   const { downloadProgress } = useDownloadProgress();
 
   const downloadPercent = useMemo(() => {

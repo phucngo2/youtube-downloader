@@ -2,8 +2,8 @@ import { ActionIcon, rem, Tooltip } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { IconSettings } from "@tabler/icons-react";
 
-export const SettingsButton = () => {
-  const openSettings = () =>
+export const SettingsButton = (): React.JSX.Element => {
+  const openSettings = (): string =>
     modals.openContextModal({
       modal: "settingsModal",
       title: "Settings",

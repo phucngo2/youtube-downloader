@@ -21,7 +21,7 @@ export const DownloadModalControls: React.FC<Props> = ({
 }) => {
   const { downloadProgress } = useDownloadProgress();
 
-  const handleClose = () => {
+  const handleClose = (): void => {
     context.closeModal(id);
   };
 

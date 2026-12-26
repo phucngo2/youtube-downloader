@@ -7,5 +7,10 @@ export default tsConfig.config(
   ...tsConfig.configs.recommended,
   react.configs.flat.recommended,
   react.configs.flat['jsx-runtime'],
-  prettierConfig
+  prettierConfig,
+  {
+    // Props are typed with TypeScript, so prop-types validation is redundant
+    files: ['**/*.{ts,tsx}'],
+    rules: { 'react/prop-types': 'off' }
+  }
 )

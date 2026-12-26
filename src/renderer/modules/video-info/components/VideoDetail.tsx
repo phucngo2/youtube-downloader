@@ -4,7 +4,7 @@ import {
   VideoTags,
 } from "@renderer/modules/video-info/components";
 
-export const VideoDetail = () => {
+export const VideoDetail = (): React.JSX.Element => {
   return (
     <div className="flex flex-col w-full gap-3">
       <SectionTitle>Video Information</SectionTitle>

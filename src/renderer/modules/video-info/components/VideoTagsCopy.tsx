@@ -5,7 +5,7 @@ import { IconCopy, IconCopyCheckFilled } from "@tabler/icons-react";
 import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useRef } from "react";
 
-export const VideoTagsCopy = () => {
+export const VideoTagsCopy = (): React.JSX.Element => {
   const videoInfo = useAtomValue(videoInfoAtom);
   const [opened, { open, close }] = useDisclosure(false);
   const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
@@ -28,7 +28,10 @@ export const VideoTagsCopy = () => {
       position="left"
     >
       <ActionIcon
-        className="absolute bottom-[1rem] right-[1rem] rounded-full"
+        pos="absolute"
+        bottom={16}
+        right={16}
+        radius="50%"
         onClick={handleCopyKeywords}
         color={opened ? "green" : ""}
       >

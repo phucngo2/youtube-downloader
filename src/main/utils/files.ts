@@ -1,8 +1,8 @@
 import fs from "node:fs";
 
-const unlinkFile = (path: string, retries = 3, delay = 300) => {
+const unlinkFile = (path: string, retries = 3, delay = 300): Promise<void> => {
   return new Promise<void>((resolve, reject) => {
-    const attempt = (remainingRetries: number) => {
+    const attempt = (remainingRetries: number): void => {
       if (!fs.existsSync(path)) {
         resolve();
       }
@@ -27,7 +27,7 @@ const unlinkFile = (path: string, retries = 3, delay = 300) => {
   });
 };
 
-export const tryUnlinkFile = async (path: string) => {
+export const tryUnlinkFile = async (path: string): Promise<void> => {
   try {
     if (fs.existsSync(path)) {
       if (fs.lstatSync(path).isFile()) {

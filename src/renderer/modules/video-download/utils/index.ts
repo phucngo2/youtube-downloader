@@ -11,7 +11,7 @@ export const filterFormatList = (
 function removeDuplicatedItags(formats: IVideoFormat[]): IVideoFormat[] {
   const uniqueFormats = new Map<number, IVideoFormat>();
 
-  for (let format of formats) {
+  for (const format of formats) {
     if (!uniqueFormats.has(format.itag)) {
       uniqueFormats.set(format.itag, format);
       continue;

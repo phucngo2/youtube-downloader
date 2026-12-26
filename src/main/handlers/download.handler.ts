@@ -19,7 +19,7 @@ import { getSavePathMp3, getSavePathMp4 } from "../utils";
 import audioDownloadWorkerPath from "../workers/audio-download.worker?modulePath";
 import videoDownloadWorkerPath from "../workers/video-download.worker?modulePath";
 
-export function registerDownloadHandlers() {
+export function registerDownloadHandlers(): void {
   ipcMain.on(EVENT_DOWNLOAD_VIDEO, (event, request: IDownloadRequest) => {
     try {
       request.savePath = getSavePathMp4(request);
@@ -54,7 +54,7 @@ async function handleWorkerDownload(
   event: Electron.IpcMainEvent,
   request: IDownloadRequest,
   workerPath: string,
-) {
+): Promise<void> {
   const worker = await registerWorker(request, workerPath);
   worker.on("message", (message: IDownloadMessage | IDownloadResult) => {
     try {

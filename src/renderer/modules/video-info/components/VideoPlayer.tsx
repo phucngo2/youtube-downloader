@@ -2,7 +2,7 @@ import { videoInfoAtom } from "@renderer/stores";
 import { Title } from "@mantine/core";
 import { useAtomValue } from "jotai";
 
-export const VideoPlayer = () => {
+export const VideoPlayer = (): React.JSX.Element => {
   const videoInfo = useAtomValue(videoInfoAtom);
   return (
     <div className="w-1/2 rounded position-relative aspect-video">

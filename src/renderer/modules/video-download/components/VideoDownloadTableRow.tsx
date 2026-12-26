@@ -25,13 +25,13 @@ export const VideoDownloadTableRow: React.FC<Props> = ({ videoFormat }) => {
           </Group>
         )}
       </Table.Td>
-      <Table.Td className="text-center">
+      <Table.Td ta="center">
         {isNaN(Number(videoFormat.contentLength))
           ? ""
           : humanFileSize(Number(videoFormat.contentLength), true)}
       </Table.Td>
-      <Table.Td className="text-center">.{videoFormat.container}</Table.Td>
-      <Table.Td>
+      <Table.Td ta="center">.{videoFormat.container}</Table.Td>
+      <Table.Td ta="center">
         <VideoDownloadActions isAudio={isAudio} videoFormat={videoFormat} />
       </Table.Td>
     </Table.Tr>

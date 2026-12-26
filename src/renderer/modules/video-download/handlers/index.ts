@@ -15,10 +15,10 @@ export const sendDownloadAudioEvent = (request: IDownloadRequest): void => {
   window.electron.ipcRenderer.send(EVENT_DOWNLOAD_AUDIO, request);
 };
 
-export const onDownloadResultEvent = (listener: IpcRendererListener) => {
+export const onDownloadResultEvent = (listener: IpcRendererListener): void => {
   window.electron.ipcRenderer.on(EVENT_DOWNLOAD_VIDEO_RESULT, listener);
 };
 
-export const onDownloadMessageEvent = (listener: IpcRendererListener) => {
+export const onDownloadMessageEvent = (listener: IpcRendererListener): void => {
   window.electron.ipcRenderer.on(EVENT_DOWNLOAD_VIDEO_PROGRESS, listener);
 };

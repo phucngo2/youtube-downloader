@@ -8,13 +8,13 @@ import { LoadingOverlay } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useSetAtom } from "jotai";
 
-export const SearchForm = () => {
+export const SearchForm = (): React.JSX.Element => {
   const setVideoInfo = useSetAtom(videoInfoAtom);
   const form = useForm<ISearchForm>(SEARCH_FORM_CONFIG);
   // Submit search form
   const { mutateAsync, isPending: videoInfoPending } = useVideoInfoMutation();
 
-  const handleSubmit = async (values: ISearchForm) => {
+  const handleSubmit = async (values: ISearchForm): Promise<void> => {
     const res = await mutateAsync(values.keyword);
     setVideoInfo(res);
   };

@@ -6,9 +6,9 @@ import { DownloadStatusEnum } from "@main/types";
 import { IconExclamationCircle } from "@tabler/icons-react";
 import ImgYouDeer from "@renderer/static/you-deer.jpg";
 
-export const DownloadModalInfo = () => {
+export const DownloadModalInfo = (): React.JSX.Element => {
   const { downloadProgress } = useDownloadProgress();
-  let isDownloadFailed = downloadProgress.status == DownloadStatusEnum.Failed;
+  const isDownloadFailed = downloadProgress.status == DownloadStatusEnum.Failed;
   return (
     <div className="flex flex-row items-center w-full gap-6 justify-evenly full">
       <img

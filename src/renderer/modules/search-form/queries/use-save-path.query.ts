@@ -1,7 +1,7 @@
 import { invokeSavePathEvent } from "@renderer/modules/search-form/handlers";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
-export const useSavePathQuery = () => {
+export const useSavePathQuery = (): UseQueryResult<string | null, Error> => {
   return useQuery({
     queryKey: ["save-path"],
     queryFn: () => {

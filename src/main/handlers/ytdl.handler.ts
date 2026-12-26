@@ -3,7 +3,7 @@ import { EVENT_GET_VIDEO_INFO } from "../config";
 import { INetworkSettings, IVideoInfo } from "../types";
 import { createYtdl, mapToIVideoInfo } from "../utils";
 
-export function registerYtdlHandlers() {
+export function registerYtdlHandlers(): void {
   ipcMain.handle(
     EVENT_GET_VIDEO_INFO,
     async (

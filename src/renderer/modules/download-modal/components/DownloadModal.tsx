@@ -16,7 +16,7 @@ export const DownloadModal = ({
   context,
   id,
   innerProps: { itag },
-}: ContextModalProps<Props>) => {
+}: ContextModalProps<Props>): React.JSX.Element => {
   const videoInfo = useAtomValue(videoInfoAtom);
   return (
     <div className="min-w-[480px] flex flex-col items-center gap-8 p-3">

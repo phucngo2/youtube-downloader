@@ -4,8 +4,9 @@ import fs from "node:fs";
 
 import pathToFfmpeg from "ffmpeg-static";
 // Fix production issue of ffmpeg-static
-const fixPath = (path: string) => path.replace("app.asar", "app.asar.unpacked");
-export const getFfpmpegPath = (isPackaged: boolean) => {
+const fixPath = (path: string): string =>
+  path.replace("app.asar", "app.asar.unpacked");
+export const getFfpmpegPath = (isPackaged: boolean): string => {
   if (!pathToFfmpeg || !fs.existsSync(pathToFfmpeg)) {
     const message = "FFmpeg not found!";
     console.error(message);
@@ -17,14 +18,16 @@ export const getFfpmpegPath = (isPackaged: boolean) => {
   return fixPath(pathToFfmpeg);
 };
 
-export const removeIllegalCharactersFromFilename = (filename: string) => {
+export const removeIllegalCharactersFromFilename = (
+  filename: string,
+): string => {
   return filename.replace(/[/\\?%*:|"<>]/g, "-");
 };
 
 export const getSavePath = (
   request: ISavePathRequest,
   fileExtension: FileExtensions,
-) => {
+): string => {
   if (request.savePath.endsWith(fileExtension)) {
     return request.savePath;
   }
@@ -34,16 +37,16 @@ export const getSavePath = (
   );
 };
 
-export const getSavePathMp4 = (request: ISavePathRequest) => {
+export const getSavePathMp4 = (request: ISavePathRequest): string => {
   return getSavePath(request, ".mp4");
 };
 
-export const getSavePathMp3 = (request: ISavePathRequest) => {
+export const getSavePathMp3 = (request: ISavePathRequest): string => {
   return getSavePath(request, ".mp3");
 };
 
-export const getFolderPath = (filePath: string) => {
-  let folderPathArr = filePath.split("\\");
+export const getFolderPath = (filePath: string): string => {
+  const folderPathArr = filePath.split("\\");
   folderPathArr.pop();
   return folderPathArr.join("\\");
 };

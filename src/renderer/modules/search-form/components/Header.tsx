@@ -1,7 +1,7 @@
 import { SearchForm, Title } from "@renderer/modules/search-form/components";
 import { Card } from "@mantine/core";
 
-export const Header = () => {
+export const Header = (): React.JSX.Element => {
   return (
     <Card
       padding="lg"

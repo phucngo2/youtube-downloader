@@ -7,7 +7,7 @@ import { Button, rem } from "@mantine/core";
 import { DownloadStatusEnum } from "@main/types";
 import { IconFile, IconFolder } from "@tabler/icons-react";
 
-export const DownloadModalControlsSuccess = () => {
+export const DownloadModalControlsSuccess = (): React.JSX.Element => {
   const { downloadProgress } = useDownloadProgress();
 
   if (
@@ -17,13 +17,13 @@ export const DownloadModalControlsSuccess = () => {
     return <></>;
   }
 
-  const handleOpenFileLocation = () => {
+  const handleOpenFileLocation = (): void => {
     if (downloadProgress.fullSavePath) {
       invokeOpenFileLocationEvent(downloadProgress.fullSavePath);
     }
   };
 
-  const handleOpenFile = () => {
+  const handleOpenFile = (): void => {
     if (downloadProgress.fullSavePath) {
       invokeOpenPathEvent(downloadProgress.fullSavePath);
     }
