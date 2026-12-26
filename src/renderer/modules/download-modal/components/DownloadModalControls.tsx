@@ -12,12 +12,14 @@ interface Props {
   context: ContextModalProps["context"];
   id: string;
   itag: number;
+  previewConfirmOpen?: boolean;
 }
 
 export const DownloadModalControls: React.FC<Props> = ({
   context,
   id,
   itag,
+  previewConfirmOpen,
 }) => {
   const { downloadProgress } = useDownloadProgress();
 
@@ -31,7 +33,13 @@ export const DownloadModalControls: React.FC<Props> = ({
     }
 
     case DownloadStatusEnum.Downloading: {
-      return <CancelDownloadButton handleClose={handleClose} itag={itag} />;
+      return (
+        <CancelDownloadButton
+          handleClose={handleClose}
+          itag={itag}
+          previewConfirmOpen={previewConfirmOpen}
+        />
+      );
     }
 
     default: {

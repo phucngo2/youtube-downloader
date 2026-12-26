@@ -10,12 +10,14 @@ import { useAtomValue } from "jotai";
 
 interface Props {
   itag: number;
+  /** Dev preview: opens the cancel confirmation immediately */
+  previewConfirmOpen?: boolean;
 }
 
 export const DownloadModal = ({
   context,
   id,
-  innerProps: { itag },
+  innerProps: { itag, previewConfirmOpen },
 }: ContextModalProps<Props>): React.JSX.Element => {
   const videoInfo = useAtomValue(videoInfoAtom);
   return (
@@ -25,7 +27,12 @@ export const DownloadModal = ({
       </Title>
       <DownloadModalInfo />
       <DownloadProgress />
-      <DownloadModalControls itag={itag} context={context} id={id} />
+      <DownloadModalControls
+        itag={itag}
+        context={context}
+        id={id}
+        previewConfirmOpen={previewConfirmOpen}
+      />
     </div>
   );
 };

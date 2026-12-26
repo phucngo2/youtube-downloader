@@ -1,3 +1,5 @@
+export * from "./mock-download";
+
 export const getDownloadProgressColor = (percent: number): string => {
   if (percent == 90) return "green";
   if (percent >= 65) return "lime";

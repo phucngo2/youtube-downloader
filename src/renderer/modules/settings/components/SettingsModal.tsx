@@ -3,6 +3,7 @@ import {
   invokeOpenFileDialog,
   invokeSavePathEvent,
 } from "@renderer/modules/search-form/handlers";
+import { DevSettings } from "./DevSettings";
 import { useSavePathAtom } from "@renderer/modules/search-form/hooks";
 import type {
   INetworkConfig,
@@ -19,8 +20,10 @@ import {
   SegmentedControl,
   Stack,
   Switch,
+  Tabs,
   Text,
   TextInput,
+  Title,
   Tooltip,
   useMantineColorScheme,
 } from "@mantine/core";
@@ -28,7 +31,9 @@ import { ContextModalProps } from "@mantine/modals";
 import {
   IconCookie,
   IconDownload,
+  IconPalette,
   IconRotateClockwise,
+  IconTool,
   IconX,
 } from "@tabler/icons-react";
 import { useState } from "react";
@@ -36,10 +41,52 @@ import { useState } from "react";
 // App default theme (matches defaultColorScheme in main.tsx)
 const DEFAULT_THEME: MantineColorScheme = "dark";
 
+type SettingsTab = "download" | "theme" | "dev";
+
+interface TabItemProps {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+}
+
+const TabItem = ({
+  icon,
+  title,
+  description,
+}: TabItemProps): React.JSX.Element => (
+  <Group gap="sm" wrap="nowrap" align="flex-start">
+    <span className="mt-0.5 shrink-0">{icon}</span>
+    <Stack gap={2} align="flex-start">
+      <Text size="sm" fw={500} ta="left">
+        {title}
+      </Text>
+      <Text size="xs" c="dimmed" ta="left">
+        {description}
+      </Text>
+    </Stack>
+  </Group>
+);
+
+const PanelHeader = ({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}): React.JSX.Element => (
+  <Stack gap={4} mb="md">
+    <Title order={4}>{title}</Title>
+    <Text size="sm" c="dimmed">
+      {description}
+    </Text>
+  </Stack>
+);
+
 export const SettingsModal = ({
   context,
   id,
 }: ContextModalProps): React.JSX.Element => {
+  const [tab, setTab] = useState<SettingsTab>("download");
   const { savePath, setSavePath } = useSavePathAtom();
   // Theme applies immediately on change
   const { colorScheme, setColorScheme } = useMantineColorScheme();
@@ -90,120 +137,213 @@ export const SettingsModal = ({
   };
 
   return (
-    <Stack gap="lg" className="min-w-[420px] p-1">
-      <TextInput
-        label="Download path"
-        readOnly
-        value={draftSavePath}
-        rightSectionPointerEvents="all"
-        rightSection={
-          <Tooltip withArrow label="Change download path">
-            <ActionIcon
-              color="violet"
-              className="cursor-pointer"
-              onClick={handleBrowseSavePath}
-            >
-              <IconDownload
-                style={{ width: rem(16), height: rem(16) }}
-                stroke={2.5}
+    <div
+      className="flex flex-col h-[min(600px,70vh)]"
+      style={{
+        // Cancel the modal body padding on the sides and bottom so borders run edge to edge
+        marginInline: "calc(var(--mb-padding, var(--mantine-spacing-md)) * -1)",
+        marginBottom: "calc(var(--mb-padding, var(--mantine-spacing-md)) * -1)",
+      }}
+    >
+      <Tabs
+        value={tab}
+        onChange={(value) => setTab((value as SettingsTab) ?? "download")}
+        orientation="vertical"
+        variant="pills"
+        className="flex-1 min-h-0"
+        styles={{
+          tab: {
+            height: "auto",
+            justifyContent: "flex-start",
+            textAlign: "left",
+            whiteSpace: "normal",
+            padding: "var(--mantine-spacing-sm) 8px",
+          },
+        }}
+      >
+        <div className="w-[250px] shrink-0 min-h-0 overflow-y-auto flex flex-col border-r border-(--mantine-color-default-border) px-5 py-3">
+          <Tabs.List className="flex flex-col gap-1">
+            <Tabs.Tab value="download" h="auto" py="sm" px="sm">
+              <TabItem
+                icon={<IconDownload size={18} />}
+                title="Download Settings"
+                description="Path, network and cookies"
               />
-            </ActionIcon>
-          </Tooltip>
-        }
-      />
-
-      <Stack gap="xs">
-        <Text size="sm" fw={500}>
-          Theme
-        </Text>
-        <SegmentedControl
-          fullWidth
-          value={colorScheme}
-          onChange={(value) => setColorScheme(value as MantineColorScheme)}
-          data={[
-            { label: "Device", value: "auto" },
-            { label: "Dark", value: "dark" },
-            { label: "Light", value: "light" },
-          ]}
-        />
-      </Stack>
-
-      <Stack gap="xs">
-        <Switch
-          label="Use proxy"
-          checked={draftNetwork.mode === "proxy"}
-          onChange={(e) => setMode(e.currentTarget.checked ? "proxy" : "none")}
-        />
-        {draftNetwork.mode === "proxy" && (
-          <TextInput
-            placeholder="http://host:port"
-            value={draftNetwork.proxyUrl}
-            onChange={(e) =>
-              setDraftNetwork((prev) => ({
-                ...prev,
-                proxyUrl: e.currentTarget.value,
-              }))
-            }
-          />
-        )}
-
-        <Switch
-          label="Use agent (local address)"
-          checked={draftNetwork.mode === "agent"}
-          onChange={(e) => setMode(e.currentTarget.checked ? "agent" : "none")}
-        />
-        {draftNetwork.mode === "agent" && (
-          <TextInput
-            placeholder="e.g. 2001:db8::10"
-            value={draftNetwork.localAddress}
-            onChange={(e) =>
-              setDraftNetwork((prev) => ({
-                ...prev,
-                localAddress: e.currentTarget.value,
-              }))
-            }
-          />
-        )}
-      </Stack>
-
-      <TextInput
-        label="Cookies file"
-        placeholder="No cookies file linked"
-        readOnly
-        rightSectionPointerEvents="all"
-        value={draftNetwork.cookieFilePath}
-        rightSection={
-          draftNetwork.cookieFilePath ? (
-            <Tooltip withArrow label="Unlink cookies file">
-              <ActionIcon
-                variant="subtle"
-                color="red"
-                className="cursor-pointer"
-                onClick={() =>
-                  setDraftNetwork((prev) => ({ ...prev, cookieFilePath: "" }))
-                }
-              >
-                <IconX style={{ width: rem(16), height: rem(16) }} />
-              </ActionIcon>
-            </Tooltip>
-          ) : (
-            <Tooltip withArrow label="Link cookies file (.txt)">
-              <ActionIcon
-                color="yellow"
-                className="cursor-pointer"
-                onClick={handleBrowseCookies}
-              >
-                <IconCookie
-                  style={{ width: rem(16), height: rem(16) }}
-                  stroke={2.5}
+            </Tabs.Tab>
+            <Tabs.Tab value="theme" h="auto" py="sm" px="sm">
+              <TabItem
+                icon={<IconPalette size={18} />}
+                title="Theme Settings"
+                description="Appearance of the app"
+              />
+            </Tabs.Tab>
+            {import.meta.env.DEV && (
+              <Tabs.Tab value="dev" h="auto" py="sm" px="sm">
+                <TabItem
+                  icon={<IconTool size={18} />}
+                  title="Dev Mode"
+                  description="Mock downloads and previews"
                 />
-              </ActionIcon>
-            </Tooltip>
-          )
-        }
-      />
+              </Tabs.Tab>
+            )}
+          </Tabs.List>
+          <Text size="xs" c="dimmed" mt="auto" px="md" ta="center">
+            Version {appVersion ?? "-"}
+          </Text>
+        </div>
 
-      <Group justify="space-between" gap="sm">
+        <div className="flex-1 min-w-0 min-h-0 overflow-y-auto flex flex-col">
+          <div className="flex-1 p-5">
+            <Tabs.Panel value="download">
+              <PanelHeader
+                title="Download Settings"
+                description="Where files are saved and how requests are routed."
+              />
+              <Stack gap="lg">
+                <TextInput
+                  label="Download path"
+                  readOnly
+                  value={draftSavePath}
+                  rightSectionPointerEvents="all"
+                  rightSection={
+                    <Tooltip withArrow label="Change download path">
+                      <ActionIcon
+                        color="violet"
+                        className="cursor-pointer"
+                        onClick={handleBrowseSavePath}
+                      >
+                        <IconDownload
+                          style={{ width: rem(16), height: rem(16) }}
+                          stroke={2.5}
+                        />
+                      </ActionIcon>
+                    </Tooltip>
+                  }
+                />
+
+                <Stack gap="xs">
+                  <Switch
+                    label="Use proxy"
+                    checked={draftNetwork.mode === "proxy"}
+                    onChange={(e) =>
+                      setMode(e.currentTarget.checked ? "proxy" : "none")
+                    }
+                  />
+                  {draftNetwork.mode === "proxy" && (
+                    <TextInput
+                      placeholder="http://host:port"
+                      value={draftNetwork.proxyUrl}
+                      onChange={(e) =>
+                        setDraftNetwork((prev) => ({
+                          ...prev,
+                          proxyUrl: e.currentTarget.value,
+                        }))
+                      }
+                    />
+                  )}
+
+                  <Switch
+                    label="Use agent (local address)"
+                    checked={draftNetwork.mode === "agent"}
+                    onChange={(e) =>
+                      setMode(e.currentTarget.checked ? "agent" : "none")
+                    }
+                  />
+                  {draftNetwork.mode === "agent" && (
+                    <TextInput
+                      placeholder="e.g. 2001:db8::10"
+                      value={draftNetwork.localAddress}
+                      onChange={(e) =>
+                        setDraftNetwork((prev) => ({
+                          ...prev,
+                          localAddress: e.currentTarget.value,
+                        }))
+                      }
+                    />
+                  )}
+                </Stack>
+
+                <TextInput
+                  label="Cookies file"
+                  placeholder="No cookies file linked"
+                  readOnly
+                  rightSectionPointerEvents="all"
+                  value={draftNetwork.cookieFilePath}
+                  rightSection={
+                    draftNetwork.cookieFilePath ? (
+                      <Tooltip withArrow label="Unlink cookies file">
+                        <ActionIcon
+                          variant="subtle"
+                          color="red"
+                          className="cursor-pointer"
+                          onClick={() =>
+                            setDraftNetwork((prev) => ({
+                              ...prev,
+                              cookieFilePath: "",
+                            }))
+                          }
+                        >
+                          <IconX style={{ width: rem(16), height: rem(16) }} />
+                        </ActionIcon>
+                      </Tooltip>
+                    ) : (
+                      <Tooltip withArrow label="Link cookies file (.txt)">
+                        <ActionIcon
+                          color="yellow"
+                          className="cursor-pointer"
+                          onClick={handleBrowseCookies}
+                        >
+                          <IconCookie
+                            style={{ width: rem(16), height: rem(16) }}
+                            stroke={2.5}
+                          />
+                        </ActionIcon>
+                      </Tooltip>
+                    )
+                  }
+                />
+              </Stack>
+            </Tabs.Panel>
+
+            <Tabs.Panel value="theme">
+              <PanelHeader
+                title="Theme Settings"
+                description="Choose how the app looks. Applies immediately."
+              />
+              <SegmentedControl
+                fullWidth
+                value={colorScheme}
+                onChange={(value) =>
+                  setColorScheme(value as MantineColorScheme)
+                }
+                data={[
+                  { label: "Device", value: "auto" },
+                  { label: "Dark", value: "dark" },
+                  { label: "Light", value: "light" },
+                ]}
+              />
+            </Tabs.Panel>
+
+            {import.meta.env.DEV && (
+              <Tabs.Panel value="dev">
+                <PanelHeader
+                  title="Dev Mode"
+                  description="Test the UI without running the backend."
+                />
+                <DevSettings onOpenPreview={() => context.closeModal(id)} />
+              </Tabs.Panel>
+            )}
+          </div>
+        </div>
+      </Tabs>
+
+      <Group
+        justify="space-between"
+        gap="sm"
+        px="lg"
+        py="md"
+        className="shrink-0 border-t border-(--mantine-color-default-border)"
+      >
         <Button
           variant="subtle"
           color="red"
@@ -221,10 +361,6 @@ export const SettingsModal = ({
           </Button>
         </Group>
       </Group>
-
-      <Text size="xs" c="dimmed" ta="center">
-        Version {appVersion ?? "-"}
-      </Text>
-    </Stack>
+    </div>
   );
 };

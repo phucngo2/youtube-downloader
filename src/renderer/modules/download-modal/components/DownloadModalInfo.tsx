@@ -24,6 +24,7 @@ export const DownloadModalInfo = (): React.JSX.Element => {
           icon={<IconExclamationCircle />}
           mah={135}
           className="overflow-auto"
+          style={{ overflowY: "auto" }}
         >
           {downloadProgress.errorMessage || "Something went wrong!"}
         </Alert>

@@ -1,4 +1,8 @@
 import { useDownloadProgress } from "@renderer/modules/download-modal/hooks";
+import {
+  isMockDownloadEnabled,
+  simulateDownload,
+} from "@renderer/modules/download-modal/utils";
 import { getNetworkSettings } from "@renderer/modules/settings/utils";
 import {
   sendDownloadAudioEvent,
@@ -23,7 +27,7 @@ export const VideoDownloadActions: React.FC<Props> = ({
 }) => {
   const videoInfo = useAtomValue(videoInfoAtom);
   const savePath = useAtomValue(savePathAtom);
-  const { clearProgress } = useDownloadProgress();
+  const { clearProgress, setDownloadProgress } = useDownloadProgress();
 
   const openModal = useCallback(
     () =>
@@ -45,6 +49,20 @@ export const VideoDownloadActions: React.FC<Props> = ({
   );
 
   const handleDownload = (): void => {
+    if (isMockDownloadEnabled()) {
+      simulateDownload(
+        {
+          videoTitle: videoInfo!.title,
+          container: videoFormat.container,
+          savePath,
+          totalBytes: Number(videoFormat.contentLength) || undefined,
+        },
+        setDownloadProgress,
+      );
+      openModal();
+      return;
+    }
+
     const data = {
       videoTitle: videoInfo!.title,
       itag: videoFormat.itag,

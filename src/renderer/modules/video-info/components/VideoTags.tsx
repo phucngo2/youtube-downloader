@@ -15,7 +15,8 @@ export const VideoTags = (): React.JSX.Element => {
     <div className="w-1/2">
       <Paper
         withBorder
-        className="flex flex-row flex-wrap w-full gap-2 relative p-4 pb-[3.5rem]"
+        display="flex"
+        className="flex-row flex-wrap w-full gap-2 relative p-4 pb-[3.5rem]"
       >
         {videoInfo?.keywords.map((item) => (
           <Badge key={item} tt="none" variant="light">

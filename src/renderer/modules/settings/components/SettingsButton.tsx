@@ -1,4 +1,4 @@
-import { ActionIcon, rem, Tooltip } from "@mantine/core";
+import { ActionIcon, Group, rem, Text, Tooltip } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { IconSettings } from "@tabler/icons-react";
 
@@ -6,13 +6,19 @@ export const SettingsButton = (): React.JSX.Element => {
   const openSettings = (): string =>
     modals.openContextModal({
       modal: "settingsModal",
-      title: "Settings",
+      title: (
+        <Group gap="xs">
+          <IconSettings style={{ width: rem(18), height: rem(18) }} />
+          <Text fw={600}>Settings</Text>
+        </Group>
+      ),
       centered: true,
-      size: "lg",
+      size: "xl",
       innerProps: {},
       styles: {
         header: {
           borderBottom: "1px solid var(--mantine-color-default-border)",
+          paddingInline: "var(--mantine-spacing-lg)",
         },
       },
     });
