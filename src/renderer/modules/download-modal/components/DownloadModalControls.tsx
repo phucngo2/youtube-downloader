@@ -3,10 +3,16 @@ import {
   CancelDownloadButton,
   DownloadModalControlsSuccess,
 } from "@renderer/modules/download-modal/components";
+import { useDownloadControls } from "@renderer/modules/download-modal/hooks/use-download-controls";
 import { useDownloadProgress } from "@renderer/modules/download-modal/hooks";
-import { Group } from "@mantine/core";
+import { Button, Group, rem } from "@mantine/core";
 import { ContextModalProps } from "@mantine/modals";
 import { DownloadStatusEnum } from "@main/types";
+import {
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconRefresh,
+} from "@tabler/icons-react";
 
 interface Props {
   context: ContextModalProps["context"];
@@ -22,6 +28,7 @@ export const DownloadModalControls: React.FC<Props> = ({
   previewConfirmOpen,
 }) => {
   const { downloadProgress } = useDownloadProgress();
+  const { pause, resume } = useDownloadControls();
 
   const handleClose = (): void => {
     context.closeModal(id);
@@ -34,11 +41,69 @@ export const DownloadModalControls: React.FC<Props> = ({
 
     case DownloadStatusEnum.Downloading: {
       return (
-        <CancelDownloadButton
-          handleClose={handleClose}
-          itag={itag}
-          previewConfirmOpen={previewConfirmOpen}
-        />
+        <Group>
+          <Button
+            variant="light"
+            color="yellow"
+            onClick={pause}
+            leftSection={
+              <IconPlayerPause
+                style={{ width: rem(16), height: rem(16) }}
+                stroke={2.5}
+              />
+            }
+          >
+            Pause
+          </Button>
+          <CancelDownloadButton
+            handleClose={handleClose}
+            itag={itag}
+            previewConfirmOpen={previewConfirmOpen}
+          />
+        </Group>
+      );
+    }
+
+    case DownloadStatusEnum.Paused: {
+      return (
+        <Group>
+          <Button
+            color="green"
+            onClick={resume}
+            leftSection={
+              <IconPlayerPlay
+                style={{ width: rem(16), height: rem(16) }}
+                stroke={2.5}
+              />
+            }
+          >
+            Resume
+          </Button>
+          <CancelDownloadButton
+            handleClose={handleClose}
+            itag={itag}
+            previewConfirmOpen={previewConfirmOpen}
+          />
+        </Group>
+      );
+    }
+
+    case DownloadStatusEnum.Failed: {
+      return (
+        <Group>
+          <ButtonCloseModal handleClose={handleClose} />
+          <Button
+            onClick={resume}
+            leftSection={
+              <IconRefresh
+                style={{ width: rem(16), height: rem(16) }}
+                stroke={2.5}
+              />
+            }
+          >
+            Retry
+          </Button>
+        </Group>
       );
     }
 

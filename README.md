@@ -18,6 +18,8 @@ Yet another YouTube Downloader!
 
 ⭐ Stalk YouTube video information, such as video keywords.
 
+⭐ Search YouTube by keyword (optional, enable in Settings → Search).
+
 ⭐ Download high-quality video or audio.
 
 ## 🚧 Development Setup

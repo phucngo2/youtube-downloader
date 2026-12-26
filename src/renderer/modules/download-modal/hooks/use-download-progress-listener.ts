@@ -31,7 +31,11 @@ export const useDownloadProgressListener = (): void => {
       _setDownloadProgress((state) => ({
         ...state,
         ...message,
-        downloaded: state.total,
+        // Only a finished file should show as fully downloaded
+        downloaded:
+          "status" in message && message.status === DownloadStatusEnum.Success
+            ? state.total
+            : state.downloaded,
       })),
     [_setDownloadProgress],
   );

@@ -20,7 +20,7 @@ export const DownloadModalInfo = (): React.JSX.Element => {
         <Alert
           variant="light"
           color="red"
-          title="Download failed 🥲"
+          title={downloadProgress.errorTitle || "Download failed 🥲"}
           icon={<IconExclamationCircle />}
           mah={135}
           className="overflow-auto"

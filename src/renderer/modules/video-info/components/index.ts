@@ -2,6 +2,7 @@ export * from "./EmptyCard";
 export * from "./VideoDetail";
 export * from "./VideoInfo";
 export * from "./VideoInfoCard";
+export * from "./SearchResults";
 export * from "./VideoPlayer";
 export * from "./VideoTags";
 export * from "./VideoTagsCopy";

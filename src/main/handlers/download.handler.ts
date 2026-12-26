@@ -2,6 +2,7 @@ import { ipcMain } from "electron";
 import {
   EVENT_DOWNLOAD_AUDIO,
   EVENT_DOWNLOAD_CANCEL,
+  EVENT_DOWNLOAD_PAUSE,
   EVENT_DOWNLOAD_VIDEO,
   EVENT_DOWNLOAD_VIDEO_PROGRESS,
   EVENT_DOWNLOAD_VIDEO_RESULT,
@@ -14,7 +15,12 @@ import {
   IDownloadRequest,
   IDownloadResult,
 } from "../types";
-import { registerWorker, unregisterWorker } from "../utils";
+import {
+  cancelWorker,
+  explainError,
+  pauseWorker,
+  registerWorker,
+} from "../utils";
 import { getSavePathMp3, getSavePathMp4 } from "../utils";
 import audioDownloadWorkerPath from "../workers/audio-download.worker?modulePath";
 import videoDownloadWorkerPath from "../workers/video-download.worker?modulePath";
@@ -39,10 +45,21 @@ export function registerDownloadHandlers(): void {
   });
 
   ipcMain.handle(
+    EVENT_DOWNLOAD_PAUSE,
+    async (_, request: IDownloadCancelRequest) => {
+      try {
+        await pauseWorker(request);
+      } catch (e) {
+        console.error("Error pause download:", e);
+      }
+    },
+  );
+
+  ipcMain.handle(
     EVENT_DOWNLOAD_CANCEL,
     async (_, request: IDownloadCancelRequest) => {
       try {
-        await unregisterWorker(request);
+        await cancelWorker(request);
       } catch (e) {
         console.error("Error cancel download:", e);
       }
@@ -70,9 +87,11 @@ async function handleWorkerDownload(
 
   worker.on("error", (error: Error) => {
     console.error("Worker error:", error);
+    const explanation = explainError(error);
     const message: IDownloadResult = {
       status: DownloadStatusEnum.Failed,
-      errorMessage: error.message,
+      errorTitle: explanation.title,
+      errorMessage: explanation.message,
     };
     event.sender.send(EVENT_DOWNLOAD_VIDEO_RESULT, message);
   });

@@ -23,6 +23,7 @@ export const DownloadStatusEnum = {
   Failed: "Failed",
   Pending: "Pending",
   Downloading: "Downloading",
+  Paused: "Paused",
 } as const;
 
 export type DownloadStatus =
@@ -31,10 +32,13 @@ export type DownloadStatus =
 export interface IDownloadResult {
   status: DownloadStatus;
   fullSavePath?: string;
+  errorTitle?: string;
   errorMessage?: string;
 }
 
 export interface IDownloadCancelRequest {
   videoId: string;
   itag: number;
+  // Fallback only; the main process tracks the full path of running and paused downloads
+  savePath?: string;
 }

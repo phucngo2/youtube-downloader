@@ -1,10 +1,12 @@
-import { Ytdl, YtdlOptions } from "@distube/ytdl-core";
+import { YtdlOptions, Ytdl } from "@distube/ytdl-core";
 import fs from "node:fs";
 import { Agent, fetch as undiciFetch, ProxyAgent } from "undici";
 import { INetworkSettings } from "../types";
+import { loadYtdlClass } from "./ytdl-runtime";
 
 // Lookup and download must share the same instance config, since media URLs are bound to the IP that looked them up
-export function createYtdl(network?: INetworkSettings): Ytdl {
+export async function createYtdl(network?: INetworkSettings): Promise<Ytdl> {
+  const YtdlClass = await loadYtdlClass();
   const cookie = network?.cookieFilePath
     ? fs.readFileSync(network.cookieFilePath, "utf-8")
     : undefined;
@@ -25,5 +27,5 @@ export function createYtdl(network?: INetworkSettings): Ytdl {
     : undefined;
 
   const options: YtdlOptions = { cookie, fetch: fetchWithDispatcher };
-  return new Ytdl(options);
+  return new YtdlClass(options);
 }

@@ -1,97 +1,112 @@
-import { ProgressEvent } from "@distube/ytdl-core";
-import childProcess from "node:child_process";
+import { chooseFormat } from "@distube/ytdl-core";
 import worker_threads from "node:worker_threads";
-import { Writable } from "stream";
 import {
-  DownloadStatus,
   DownloadStatusEnum,
   IDownloadMessage,
   IDownloadResult,
   IRenderRequest,
 } from "../types";
-import { createYtdl, getFfpmpegPath, getSavePathMp4, throttle } from "../utils";
+import {
+  createYtdl,
+  downloadPart,
+  explainError,
+  getExpectedTotal,
+  getFfpmpegPath,
+  getFileSize,
+  getPartPath,
+  getSavePathMp4,
+  runFfmpeg,
+  throttle,
+  tryUnlinkFile,
+} from "../utils";
 
 const request: IRenderRequest = worker_threads.workerData;
 const parentPort = worker_threads.parentPort;
 
-const pathToFfmpeg = getFfpmpegPath(request.isPackaged);
+const fullSavePath = getSavePathMp4(request);
+const videoPartPath = getPartPath(fullSavePath, "video");
+const audioPartPath = getPartPath(fullSavePath, "audio");
 
-const ytdl = createYtdl(request.network);
+const postResult = (result: IDownloadResult): void => {
+  parentPort?.postMessage(result);
+};
 
-// Look the video up once; both streams reuse this info instead of re-fetching it
-const info = await ytdl.getInfo(request.url);
+async function run(): Promise<void> {
+  const pathToFfmpeg = getFfpmpegPath(request.isPackaged);
+  const ytdl = await createYtdl(request.network);
+  const info = await ytdl.getInfo(request.url);
 
-// Send current loading state to renderer
-const videoStream = ytdl.download(info, {
-  quality: request.itag,
-  onProgress: throttle(({ downloaded, total }: ProgressEvent) => {
+  const videoFormat = info.formats.find((f) => f.itag === request.itag);
+  const audioFormat = chooseFormat(info.formats, { quality: "highestaudio" });
+  const videoTotal = getExpectedTotal(videoFormat);
+  const audioTotal = getExpectedTotal(audioFormat);
+
+  const reportProgress = throttle((): void => {
+    // Part files already on disk count, so a resumed download starts where it stopped
     const message: IDownloadMessage = {
-      downloaded,
-      total: total ?? 0,
+      downloaded: getFileSize(videoPartPath) + getFileSize(audioPartPath),
+      total: videoTotal + audioTotal,
     };
     parentPort?.postMessage(message);
-  }),
-});
+  });
 
-const fullSavePath = getSavePathMp4(request);
+  await Promise.all([
+    downloadPart({
+      ytdl,
+      info,
+      quality: request.itag,
+      partPath: videoPartPath,
+      expectedTotal: videoTotal,
+      onBytes: reportProgress,
+    }),
+    downloadPart({
+      ytdl,
+      info,
+      quality: "highestaudio",
+      partPath: audioPartPath,
+      expectedTotal: audioTotal,
+      onBytes: reportProgress,
+    }),
+  ]);
 
-const audioStream = ytdl.download(info, {
-  quality: "highestaudio",
-});
-
-const ffmpegProcess = childProcess.spawn(
-  pathToFfmpeg,
-  [
-    // Remove ffmpeg's console spamming
-    "-loglevel",
-    "8",
-    "-hide_banner",
-    // Redirect/Enable progress messages
-    //"-progress",
-    //"pipe:2",
-    // Set inputs
+  const code = await runFfmpeg(pathToFfmpeg, [
     "-i",
-    "pipe:3",
+    audioPartPath,
     "-i",
-    "pipe:4",
-    // Map audio & video from streams
+    videoPartPath,
     "-map",
     "0:a",
     "-map",
     "1:v",
-    // Keep encoding
     "-c:v",
     "copy",
-    // Override existing file
     "-y",
-    // Define output file
     fullSavePath,
-  ],
-  {
-    windowsHide: true,
-    stdio: [
-      /* Standard: stdin, stdout, stderr */
-      "inherit",
-      "inherit",
-      "inherit",
-      /* Custom: pipe:3, pipe:4, pipe:5 */
-      "pipe",
-      "pipe",
-      "pipe",
-    ],
-  },
-);
+  ]);
 
-audioStream.pipe(ffmpegProcess.stdio[3] as Writable);
-videoStream.pipe(ffmpegProcess.stdio[4] as Writable);
+  if (code !== 0) {
+    // Merge failures are not caused by the network, so restart from scratch on retry
+    await Promise.all([
+      tryUnlinkFile(fullSavePath),
+      tryUnlinkFile(videoPartPath),
+      tryUnlinkFile(audioPartPath),
+    ]);
+    throw new Error("Merging the video and audio failed.");
+  }
 
-// On close ffmpeg process
-ffmpegProcess.on("close", (code) => {
-  const status: DownloadStatus =
-    code === 0 ? DownloadStatusEnum.Success : DownloadStatusEnum.Failed;
-  const result: IDownloadResult = {
-    status,
-    fullSavePath,
-  };
-  parentPort?.postMessage(result);
+  await Promise.all([
+    tryUnlinkFile(videoPartPath),
+    tryUnlinkFile(audioPartPath),
+  ]);
+  postResult({ status: DownloadStatusEnum.Success, fullSavePath });
+}
+
+run().catch((error: unknown) => {
+  console.error("Video download failed:", error);
+  const explanation = explainError(error);
+  postResult({
+    status: DownloadStatusEnum.Failed,
+    errorTitle: explanation.title,
+    errorMessage: explanation.message,
+  });
 });

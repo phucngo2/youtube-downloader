@@ -5,22 +5,33 @@ import {
   simulateDownload,
 } from "@renderer/modules/download-modal/utils";
 import { useDownloadProgress } from "@renderer/modules/download-modal/hooks";
-import { savePathAtom } from "@renderer/stores";
+import { appUpdateAtom, savePathAtom } from "@renderer/stores";
+import {
+  MOCK_APP_VERSION,
+  MOCK_CONTAINER,
+  MOCK_TITLE,
+  MOCK_TOTAL_BYTES,
+} from "@renderer/config";
 import { Button, Group, Stack, Switch } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { DownloadStatus, DownloadStatusEnum } from "@main/types";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { useState } from "react";
-
-const MOCK_TOTAL_BYTES = 20 * 1024 * 1024;
-const MOCK_TITLE = "Mock video";
-const MOCK_CONTAINER = "mp4";
 
 /** Dev-only controls for testing the download modal without the backend. */
 export const DevSettings = (): React.JSX.Element => {
   const savePath = useAtomValue(savePathAtom);
+  const setAppUpdate = useSetAtom(appUpdateAtom);
   const { setDownloadProgress, clearProgress } = useDownloadProgress();
   const [mockEnabled, setMockEnabled] = useState(isMockDownloadEnabled);
+
+  const previewAppUpdate = (): void =>
+    setAppUpdate({
+      currentVersion: "1.1.0",
+      latestVersion: MOCK_APP_VERSION,
+      releaseUrl: "https://github.com/phucngo2/youtube-downloader/releases",
+      updateAvailable: true,
+    });
 
   const handleToggleMock = (checked: boolean): void => {
     setMockDownloadEnabled(checked);
@@ -83,6 +94,14 @@ export const DevSettings = (): React.JSX.Element => {
         checked={mockEnabled}
         onChange={(e) => handleToggleMock(e.currentTarget.checked)}
       />
+      <Group gap="xs">
+        <Button size="xs" variant="default" onClick={previewAppUpdate}>
+          Mock app update
+        </Button>
+        <Button size="xs" variant="default" onClick={() => setAppUpdate(null)}>
+          Clear app update
+        </Button>
+      </Group>
       <Group gap="xs">
         <Button
           size="xs"

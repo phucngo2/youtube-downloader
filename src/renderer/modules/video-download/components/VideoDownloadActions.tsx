@@ -8,12 +8,16 @@ import {
   sendDownloadAudioEvent,
   sendDownloadVideoEvent,
 } from "@renderer/modules/video-download/handlers";
-import { savePathAtom, videoInfoAtom } from "@renderer/stores";
+import {
+  savePathAtom,
+  lastDownloadAtom,
+  videoInfoAtom,
+} from "@renderer/stores";
 import { ActionIcon, Group, rem, Tooltip } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { IVideoFormat } from "@main/types";
 import { IconDownload, IconPlayerPlayFilled } from "@tabler/icons-react";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback } from "react";
 
 interface Props {
@@ -27,6 +31,7 @@ export const VideoDownloadActions: React.FC<Props> = ({
 }) => {
   const videoInfo = useAtomValue(videoInfoAtom);
   const savePath = useAtomValue(savePathAtom);
+  const setLastDownload = useSetAtom(lastDownloadAtom);
   const { clearProgress, setDownloadProgress } = useDownloadProgress();
 
   const openModal = useCallback(
@@ -71,6 +76,7 @@ export const VideoDownloadActions: React.FC<Props> = ({
       videoId: videoInfo!.videoId,
       network: getNetworkSettings(),
     };
+    setLastDownload({ request: data, isAudio });
     if (isAudio) {
       sendDownloadAudioEvent(data);
     } else {

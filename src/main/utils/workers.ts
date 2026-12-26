@@ -6,6 +6,7 @@ import {
   IRenderRequest,
   IWorkersMap,
 } from "../types";
+import { getPartPath } from "./download-parts";
 import { tryUnlinkFile } from "./files";
 
 class WorkersMapSingleton {
@@ -18,15 +19,38 @@ class WorkersMapSingleton {
   }
 }
 
-export const unregisterWorker = async (
+// Output paths of paused downloads, so cancel can still remove their parts
+const pausedSavePaths = new Map<string, string>();
+
+// Stops the worker but keeps its part files so the download can resume later
+export const pauseWorker = async (
   request: IDownloadCancelRequest,
 ): Promise<void> => {
   const workerKey = generateWorkerKey(request);
-  const workersMap = WorkersMapSingleton.getInstance();
-  const workerMapValue = workersMap.get(workerKey);
-  if (workerMapValue) {
-    const worker = workerMapValue.worker;
-    await worker.terminate();
+  const savePath = WorkersMapSingleton.getInstance().get(workerKey)?.savePath;
+  await terminateWorker(workerKey);
+  if (savePath) {
+    pausedSavePaths.set(workerKey, savePath);
+  }
+};
+
+// Stops the worker and removes everything it produced
+export const cancelWorker = async (
+  request: IDownloadCancelRequest,
+): Promise<void> => {
+  const workerKey = generateWorkerKey(request);
+  const savePath =
+    WorkersMapSingleton.getInstance().get(workerKey)?.savePath ??
+    pausedSavePaths.get(workerKey) ??
+    request.savePath;
+  pausedSavePaths.delete(workerKey);
+  await terminateWorker(workerKey);
+  if (savePath) {
+    await Promise.all([
+      tryUnlinkFile(savePath),
+      tryUnlinkFile(getPartPath(savePath, "video")),
+      tryUnlinkFile(getPartPath(savePath, "audio")),
+    ]);
   }
 };
 
@@ -34,6 +58,12 @@ export const registerWorker = async (
   request: IDownloadRequest,
   workerPath: string,
 ): Promise<Worker> => {
+  const workerKey = generateWorkerKey(request);
+
+  // Clean up any existing worker before registering a new one
+  await terminateWorker(workerKey);
+  pausedSavePaths.delete(workerKey);
+
   const workerData: IRenderRequest = {
     ...request,
     isPackaged: app.isPackaged,
@@ -43,22 +73,16 @@ export const registerWorker = async (
   });
 
   const workersMap = WorkersMapSingleton.getInstance();
-
-  // Clean up any existing worker before registering a new one
-  await unregisterWorker(request);
-
-  const workerKey = generateWorkerKey(request);
   workersMap.set(workerKey, {
     worker,
     savePath: request.savePath,
   });
 
-  worker.on("exit", async (exitCode: number) => {
-    if (exitCode == 0) {
+  worker.on("exit", () => {
+    // A stale worker (paused, then replaced) must not remove its successor
+    if (workersMap.get(workerKey)?.worker === worker) {
       workersMap.delete(workerKey);
-      return;
     }
-    await cleanupWorker(workerKey);
   });
 
   return worker;
@@ -67,7 +91,7 @@ export const registerWorker = async (
 export const cleanupWorkers = async (): Promise<void> => {
   const workersMap = WorkersMapSingleton.getInstance();
   for (const [key] of workersMap) {
-    await cleanupWorker(key);
+    await terminateWorker(key);
   }
 };
 
@@ -82,32 +106,16 @@ function generateWorkerKey(request: IDownloadCancelRequest): string {
   return `${request.videoId}-${request.itag}`;
 }
 
-const ongoingCleanups = new Set<string>();
-async function cleanupWorker(workerKey: string): Promise<void> {
-  // If cleanup is already ongoing for this worker, skip it
-  if (ongoingCleanups.has(workerKey)) {
-    return;
-  }
-
-  try {
-    ongoingCleanups.add(workerKey);
-
-    const workersMap = WorkersMapSingleton.getInstance();
-    const workerMapValue = workersMap.get(workerKey);
-
-    if (workerMapValue) {
-      const worker = workerMapValue.worker;
-      const savePath = workerMapValue.savePath;
-      await worker.terminate();
-
-      await tryUnlinkFile(savePath);
-
-      workersMap.delete(workerKey);
+async function terminateWorker(workerKey: string): Promise<void> {
+  const workersMap = WorkersMapSingleton.getInstance();
+  const workerMapValue = workersMap.get(workerKey);
+  if (workerMapValue) {
+    workersMap.delete(workerKey);
+    try {
+      await workerMapValue.worker.terminate();
+    } catch (e) {
+      console.error("Error terminating worker", e);
     }
-  } catch (e) {
-    console.error("Error cleanup worker", e);
-  } finally {
-    ongoingCleanups.delete(workerKey);
   }
 }
 

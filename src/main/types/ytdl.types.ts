@@ -1,3 +1,4 @@
+import type { IErrorExplanation } from "./error.types";
 import { Thumbnail } from "@distube/ytdl-core";
 
 export interface IVideoFormat {
@@ -26,4 +27,34 @@ export interface IVideoInfo {
   keywords?: readonly string[];
   embedUrl: string;
   videoId: string;
+}
+
+export interface IVideoInfoResponse {
+  info: IVideoInfo | null;
+  error?: IErrorExplanation;
+}
+
+export interface IYoutubeSearchItem {
+  id: string;
+  url: string;
+  title: string;
+  author: string;
+  thumbnailUrl?: string;
+  lengthSeconds?: number;
+  viewCount?: number;
+  isLive: boolean;
+  isUpcoming: boolean;
+}
+
+export interface IYoutubeSearchResponse {
+  results: IYoutubeSearchItem[];
+  error?: IErrorExplanation;
+}
+
+export interface IYtdlStatus {
+  bundledVersion: string;
+  runtimeVersion?: string;
+  latestVersion?: string;
+  updated: boolean;
+  error?: string;
 }

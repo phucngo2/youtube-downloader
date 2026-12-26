@@ -1,9 +1,9 @@
 import { invokeSearchEvent } from "@renderer/modules/search-form/handlers";
 import { useMutation, type UseMutationResult } from "@tanstack/react-query";
-import { IVideoInfo } from "@main/types";
+import { IVideoInfoResponse } from "@main/types";
 
 export const useVideoInfoMutation = (): UseMutationResult<
-  IVideoInfo | null,
+  IVideoInfoResponse,
   Error,
   string
 > => {

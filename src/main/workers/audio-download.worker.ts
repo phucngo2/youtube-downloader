@@ -1,81 +1,85 @@
-import { ProgressEvent } from "@distube/ytdl-core";
-import childProcess from "node:child_process";
 import worker_threads from "node:worker_threads";
-import { Writable } from "stream";
 import {
-  DownloadStatus,
   DownloadStatusEnum,
   IDownloadMessage,
   IDownloadResult,
   IRenderRequest,
 } from "../types";
-import { createYtdl, getFfpmpegPath, getSavePathMp3, throttle } from "../utils";
+import {
+  createYtdl,
+  downloadPart,
+  explainError,
+  getExpectedTotal,
+  getFfpmpegPath,
+  getFileSize,
+  getPartPath,
+  getSavePathMp3,
+  runFfmpeg,
+  throttle,
+  tryUnlinkFile,
+} from "../utils";
 
 const request: IRenderRequest = worker_threads.workerData;
 const parentPort = worker_threads.parentPort;
 
-const pathToFfmpeg = getFfpmpegPath(request.isPackaged);
+const fullSavePath = getSavePathMp3(request);
+const audioPartPath = getPartPath(fullSavePath, "audio");
 
-const ytdl = createYtdl(request.network);
+const postResult = (result: IDownloadResult): void => {
+  parentPort?.postMessage(result);
+};
 
-// Send current loading state to renderer
-const audioStream = ytdl.download(request.url, {
-  quality: request.itag,
-  onProgress: throttle(({ downloaded, total }: ProgressEvent) => {
+async function run(): Promise<void> {
+  const pathToFfmpeg = getFfpmpegPath(request.isPackaged);
+  const ytdl = await createYtdl(request.network);
+  const info = await ytdl.getInfo(request.url);
+  const format = info.formats.find((f) => f.itag === request.itag);
+  const total = getExpectedTotal(format);
+
+  const reportProgress = throttle((): void => {
     const message: IDownloadMessage = {
-      downloaded,
-      total: total ?? 0,
+      downloaded: getFileSize(audioPartPath),
+      total,
     };
     parentPort?.postMessage(message);
-  }),
-});
+  });
 
-const fullSavePath = getSavePathMp3(request);
+  await downloadPart({
+    ytdl,
+    info,
+    quality: request.itag,
+    partPath: audioPartPath,
+    expectedTotal: total,
+    onBytes: reportProgress,
+  });
 
-const ffmpegProcess = childProcess.spawn(
-  pathToFfmpeg,
-  [
-    // Remove ffmpeg's console spamming
-    "-loglevel",
-    "8",
-    "-hide_banner",
-    // Redirect/Enable progress messages
-    //"-progress",
-    //"pipe:2",
-    // Set inputs
+  const code = await runFfmpeg(pathToFfmpeg, [
     "-i",
-    "pipe:3",
-    // Keep encoding
+    audioPartPath,
     "-c:v",
     "copy",
-    // Override existing file
     "-y",
-    // Define output file
     fullSavePath,
-  ],
-  {
-    windowsHide: true,
-    stdio: [
-      /* Standard: stdin, stdout, stderr */
-      "inherit",
-      "inherit",
-      "inherit",
-      /* Custom: pipe:3, pipe:4 */
-      "pipe",
-      "pipe",
-    ],
-  },
-);
+  ]);
 
-audioStream.pipe(ffmpegProcess.stdio[3] as Writable);
+  if (code !== 0) {
+    await Promise.all([
+      tryUnlinkFile(fullSavePath),
+      tryUnlinkFile(audioPartPath),
+    ]);
+    throw new Error("Converting the audio to MP3 failed.");
+  }
 
-// On close ffmpeg process
-ffmpegProcess.on("close", (code) => {
-  const status: DownloadStatus =
-    code === 0 ? DownloadStatusEnum.Success : DownloadStatusEnum.Failed;
-  const result: IDownloadResult = {
-    status,
-    fullSavePath,
-  };
-  parentPort?.postMessage(result);
+  await tryUnlinkFile(audioPartPath);
+  postResult({ status: DownloadStatusEnum.Success, fullSavePath });
+}
+
+run().catch((error: unknown) => {
+  console.error("Audio download failed:", error);
+  const explanation = explainError(error);
+  postResult({
+    status: DownloadStatusEnum.Failed,
+    errorTitle: explanation.title,
+    errorMessage: explanation.message,
+  });
 });

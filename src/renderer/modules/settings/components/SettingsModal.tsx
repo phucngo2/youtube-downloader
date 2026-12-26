@@ -4,21 +4,39 @@ import {
   invokeSavePathEvent,
 } from "@renderer/modules/search-form/handlers";
 import { DevSettings } from "./DevSettings";
+import { UpdatesSettings } from "./UpdatesSettings";
 import { useSavePathAtom } from "@renderer/modules/search-form/hooks";
 import type {
+  IAppPreferences,
   INetworkConfig,
   NetworkMode,
 } from "@renderer/modules/settings/types";
-import { useAppVersionQuery } from "@renderer/modules/settings/queries";
-import { settingsTabAtom, type SettingsTab } from "@renderer/stores";
-import { AppStorage, DEFAULT_NETWORK_CONFIG } from "@renderer/utils";
+import {
+  appPreferencesAtom,
+  searchHistoryAtom,
+  settingsTabAtom,
+  type SettingsTab,
+} from "@renderer/stores";
+import {
+  AppStorage,
+  DEFAULT_APP_PREFERENCES,
+  DEFAULT_NETWORK_CONFIG,
+} from "@renderer/utils";
+import {
+  DEFAULT_THEME,
+  QUALITY_OPTIONS,
+  SEARCH_HISTORY_LIMIT_OPTIONS,
+  SEARCH_LIMIT_OPTIONS,
+} from "@renderer/config";
 import {
   ActionIcon,
   Button,
   Group,
   MantineColorScheme,
+  NumberInput,
   rem,
   SegmentedControl,
+  Select,
   Stack,
   Switch,
   Tabs,
@@ -30,18 +48,18 @@ import {
 } from "@mantine/core";
 import { ContextModalProps } from "@mantine/modals";
 import {
+  IconCloudDownload,
   IconCookie,
   IconDownload,
   IconPalette,
   IconRotateClockwise,
+  IconSearch,
   IconTool,
+  IconTrash,
   IconX,
 } from "@tabler/icons-react";
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useState } from "react";
-
-// App default theme (matches defaultColorScheme in main.tsx)
-const DEFAULT_THEME: MantineColorScheme = "dark";
 
 interface TabItemProps {
   icon: React.ReactNode;
@@ -90,13 +108,19 @@ export const SettingsModal = ({
   const { savePath, setSavePath } = useSavePathAtom();
   // Theme applies immediately on change
   const { colorScheme, setColorScheme } = useMantineColorScheme();
-  const { data: appVersion } = useAppVersionQuery();
+  const savedPrefs = useAtomValue(appPreferencesAtom);
+  const setAppPreferences = useSetAtom(appPreferencesAtom);
+  const [searchHistory, setSearchHistory] = useAtom(searchHistoryAtom);
 
   // Local draft; nothing is applied until Save
   const [draftSavePath, setDraftSavePath] = useState(savePath);
   const [draftNetwork, setDraftNetwork] = useState<INetworkConfig>(() =>
     AppStorage.getNetworkConfig(),
   );
+  const [draftPrefs, setDraftPrefs] = useState<IAppPreferences>(savedPrefs);
+
+  const updatePrefs = (partial: Partial<IAppPreferences>): void =>
+    setDraftPrefs((prev) => ({ ...prev, ...partial }));
 
   // Proxy and agent switches share one mode, so only one can be on
   const setMode = (mode: NetworkMode): void =>
@@ -126,10 +150,12 @@ export const SettingsModal = ({
     setDraftSavePath(defaultSavePath || draftSavePath);
     setColorScheme(DEFAULT_THEME);
     setDraftNetwork({ ...DEFAULT_NETWORK_CONFIG });
+    setDraftPrefs({ ...DEFAULT_APP_PREFERENCES });
   };
 
   const handleSave = (): void => {
     AppStorage.setNetworkConfig(draftNetwork);
+    setAppPreferences(draftPrefs);
     if (draftSavePath && draftSavePath !== savePath) {
       setSavePath(draftSavePath);
     }
@@ -166,14 +192,28 @@ export const SettingsModal = ({
             <Tabs.Tab value="download" h="auto" py="sm" px="sm">
               <TabItem
                 icon={<IconDownload size={18} />}
-                title="Download Settings"
+                title="Download"
                 description="Path, network and cookies"
+              />
+            </Tabs.Tab>
+            <Tabs.Tab value="search" h="auto" py="sm" px="sm">
+              <TabItem
+                icon={<IconSearch size={18} />}
+                title="Search"
+                description="Keyword search and result limit"
+              />
+            </Tabs.Tab>
+            <Tabs.Tab value="updates" h="auto" py="sm" px="sm">
+              <TabItem
+                icon={<IconCloudDownload size={18} />}
+                title="Updates"
+                description="Update checks"
               />
             </Tabs.Tab>
             <Tabs.Tab value="theme" h="auto" py="sm" px="sm">
               <TabItem
                 icon={<IconPalette size={18} />}
-                title="Theme Settings"
+                title="Theme"
                 description="Appearance of the app"
               />
             </Tabs.Tab>
@@ -187,16 +227,13 @@ export const SettingsModal = ({
               </Tabs.Tab>
             )}
           </Tabs.List>
-          <Text size="xs" c="dimmed" mt="auto" px="md" ta="center">
-            Version {appVersion ?? "-"}
-          </Text>
         </div>
 
         <div className="flex-1 min-w-0 min-h-0 overflow-y-auto flex flex-col">
           <div className="flex-1 p-5">
             <Tabs.Panel value="download">
               <PanelHeader
-                title="Download Settings"
+                title="Download"
                 description="Where files are saved and how requests are routed."
               />
               <Stack gap="lg">
@@ -220,6 +257,29 @@ export const SettingsModal = ({
                     </Tooltip>
                   }
                 />
+
+                <Stack gap="xs">
+                  <Select
+                    label="Default quality"
+                    description="Pre-selects a format in the table"
+                    allowDeselect={false}
+                    data={QUALITY_OPTIONS}
+                    value={draftPrefs.defaultQuality}
+                    onChange={(value) =>
+                      value && updatePrefs({ defaultQuality: value })
+                    }
+                  />
+                  <NumberInput
+                    label="Size cap (MB)"
+                    description="Warns on formats larger than this. 0 turns the cap off."
+                    min={0}
+                    allowDecimal={false}
+                    value={draftPrefs.sizeCapMb}
+                    onChange={(value) =>
+                      updatePrefs({ sizeCapMb: Number(value) || 0 })
+                    }
+                  />
+                </Stack>
 
                 <Stack gap="xs">
                   <Switch
@@ -305,9 +365,85 @@ export const SettingsModal = ({
               </Stack>
             </Tabs.Panel>
 
+            <Tabs.Panel value="search">
+              <PanelHeader
+                title="Search"
+                description="Keyword search and result limit."
+              />
+              <Stack gap="lg">
+                <Switch
+                  label="Search YouTube by keyword"
+                  description="Search runs for keywords. Pasted links and video ids still open directly."
+                  checked={draftPrefs.searchEnabled}
+                  onChange={(e) =>
+                    updatePrefs({ searchEnabled: e.currentTarget.checked })
+                  }
+                />
+                <Select
+                  label="Result limit"
+                  description="Maximum number of videos shown per search"
+                  allowDeselect={false}
+                  disabled={!draftPrefs.searchEnabled}
+                  data={SEARCH_LIMIT_OPTIONS}
+                  value={String(draftPrefs.searchResultLimit)}
+                  onChange={(value) =>
+                    value && updatePrefs({ searchResultLimit: Number(value) })
+                  }
+                />
+                <Switch
+                  label="Save search history"
+                  description="Keeps your recent keyword searches and suggests them in the search bar."
+                  disabled={!draftPrefs.searchEnabled}
+                  checked={draftPrefs.searchHistoryEnabled}
+                  onChange={(e) =>
+                    updatePrefs({
+                      searchHistoryEnabled: e.currentTarget.checked,
+                    })
+                  }
+                />
+                <Select
+                  label="History size"
+                  description="Maximum number of saved searches"
+                  allowDeselect={false}
+                  disabled={
+                    !draftPrefs.searchEnabled ||
+                    !draftPrefs.searchHistoryEnabled
+                  }
+                  data={SEARCH_HISTORY_LIMIT_OPTIONS}
+                  value={String(draftPrefs.searchHistoryLimit)}
+                  onChange={(value) =>
+                    value && updatePrefs({ searchHistoryLimit: Number(value) })
+                  }
+                />
+                <Group justify="space-between" wrap="nowrap">
+                  <Text size="sm" c="dimmed">
+                    {searchHistory.length} saved{" "}
+                    {searchHistory.length === 1 ? "search" : "searches"}
+                  </Text>
+                  <Button
+                    variant="default"
+                    size="xs"
+                    leftSection={<IconTrash size={14} />}
+                    disabled={searchHistory.length === 0}
+                    onClick={() => setSearchHistory([])}
+                  >
+                    Clear history
+                  </Button>
+                </Group>
+              </Stack>
+            </Tabs.Panel>
+
+            <Tabs.Panel value="updates">
+              <PanelHeader
+                title="Updates"
+                description="Keep ytdl and the app up to date. Both are off by default."
+              />
+              <UpdatesSettings prefs={draftPrefs} onChange={updatePrefs} />
+            </Tabs.Panel>
+
             <Tabs.Panel value="theme">
               <PanelHeader
-                title="Theme Settings"
+                title="Theme"
                 description="Choose how the app looks. Applies immediately."
               />
               <SegmentedControl
