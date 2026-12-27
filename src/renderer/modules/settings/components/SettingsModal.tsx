@@ -26,6 +26,7 @@ import {
 } from "@renderer/utils";
 import {
   DEFAULT_THEME,
+  FILE_NAME_TEMPLATE_PLACEHOLDERS,
   QUALITY_OPTIONS,
   SEARCH_HISTORY_LIMIT_OPTIONS,
   SEARCH_LIMIT_OPTIONS,
@@ -217,6 +218,16 @@ export const SettingsModal = ({
                         />
                       </ActionIcon>
                     </Tooltip>
+                  }
+                />
+
+                <TextInput
+                  label="File name template"
+                  description={`Supported placeholders: ${FILE_NAME_TEMPLATE_PLACEHOLDERS.map((p) => `${p.placeholder}`).join(", ")}. Empty uses {title}.`}
+                  placeholder="{title}"
+                  value={draftPrefs.fileNameTemplate}
+                  onChange={(e) =>
+                    updatePrefs({ fileNameTemplate: e.currentTarget.value })
                   }
                 />
 

@@ -1,4 +1,5 @@
 import {
+  DEFAULT_FILE_NAME_TEMPLATE,
   STORAGE_KEY_APP_PREFERENCES,
   STORAGE_KEY_NETWORK_CONFIG,
   STORAGE_KEY_SAVE_PATH,
@@ -26,6 +27,7 @@ export const DEFAULT_APP_PREFERENCES: IAppPreferences = {
   searchResultLimit: 20,
   searchHistoryEnabled: false,
   searchHistoryLimit: 10,
+  fileNameTemplate: DEFAULT_FILE_NAME_TEMPLATE,
 };
 
 export const AppStorage = {

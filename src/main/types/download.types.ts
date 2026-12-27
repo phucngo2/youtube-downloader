@@ -6,6 +6,7 @@ export interface IDownloadRequest {
   savePath: string;
   videoTitle: string;
   videoId: string;
+  fileNameTemplate?: string;
   network?: INetworkSettings;
 }
 

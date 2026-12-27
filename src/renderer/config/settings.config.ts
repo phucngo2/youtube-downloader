@@ -22,3 +22,10 @@ export const SEARCH_HISTORY_LIMIT_OPTIONS = ["5", "10", "20"].map((value) => ({
   value,
   label: `${value} searches`,
 }));
+
+export const DEFAULT_FILE_NAME_TEMPLATE = "{title}";
+
+export const FILE_NAME_TEMPLATE_PLACEHOLDERS = [
+  { placeholder: "{title}", description: "Video title" },
+  { placeholder: "{id}", description: "Video ID" },
+];

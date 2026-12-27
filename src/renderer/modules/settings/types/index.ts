@@ -16,6 +16,8 @@ export interface IAppPreferences {
   searchHistoryEnabled: boolean;
   // Max number of saved searches kept in history
   searchHistoryLimit: number;
+  // Saved file name without extension; {title} and {id} are replaced
+  fileNameTemplate: string;
 }
 
 // Proxy and agent are mutually exclusive, so a single mode drives both switches

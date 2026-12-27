@@ -1,5 +1,6 @@
 import path from "node:path";
 import { FileExtensions, ISavePathRequest } from "../types";
+import { DEFAULT_FILE_NAME_TEMPLATE } from "../config";
 import fs from "node:fs";
 
 import pathToFfmpeg from "ffmpeg-static";
@@ -24,6 +25,18 @@ export const removeIllegalCharactersFromFilename = (
   return filename.replace(/[/\\?%*:|"<>]/g, "-");
 };
 
+// Fills {title} and {id}; unknown placeholders are kept as typed
+export const renderFileNameTemplate = (
+  template: string,
+  values: { title: string; id: string },
+): string => {
+  const rendered = template.replace(
+    /\{(title|id)\}/g,
+    (_, key: "title" | "id") => values[key],
+  );
+  return removeIllegalCharactersFromFilename(rendered.trim() || values.title);
+};
+
 export const getSavePath = (
   request: ISavePathRequest,
   fileExtension: FileExtensions,
@@ -31,10 +44,11 @@ export const getSavePath = (
   if (request.savePath.endsWith(fileExtension)) {
     return request.savePath;
   }
-  return path.join(
-    request.savePath,
-    `${removeIllegalCharactersFromFilename(request.videoTitle)}${fileExtension}`,
+  const fileName = renderFileNameTemplate(
+    request.fileNameTemplate?.trim() || DEFAULT_FILE_NAME_TEMPLATE,
+    { title: request.videoTitle, id: request.videoId },
   );
+  return path.join(request.savePath, `${fileName}${fileExtension}`);
 };
 
 export const getSavePathMp4 = (request: ISavePathRequest): string => {

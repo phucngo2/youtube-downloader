@@ -9,6 +9,7 @@ import {
   sendDownloadVideoEvent,
 } from "@renderer/modules/video-download/handlers";
 import {
+  appPreferencesAtom,
   savePathAtom,
   lastDownloadAtom,
   videoInfoAtom,
@@ -31,6 +32,7 @@ export const VideoDownloadActions: React.FC<Props> = ({
 }) => {
   const videoInfo = useAtomValue(videoInfoAtom);
   const savePath = useAtomValue(savePathAtom);
+  const { fileNameTemplate } = useAtomValue(appPreferencesAtom);
   const setLastDownload = useSetAtom(lastDownloadAtom);
   const { clearProgress, setDownloadProgress } = useDownloadProgress();
 
@@ -74,6 +76,7 @@ export const VideoDownloadActions: React.FC<Props> = ({
       url: videoInfo!.videoUrl,
       savePath,
       videoId: videoInfo!.videoId,
+      fileNameTemplate,
       network: getNetworkSettings(),
     };
     setLastDownload({ request: data, isAudio });
